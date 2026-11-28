@@ -681,7 +681,7 @@ data <- lapply(
           "<img src=\"",
           Team,
           "\" style=\"width:40px;\">"
-          "\">"
+          # "\">"
         ),
         team_colour = fantasy_team_info$team_colour
       )
