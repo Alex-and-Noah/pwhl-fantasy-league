@@ -206,60 +206,6 @@ WeeklyUpdate <- R6::R6Class(
 
       invisible(self)
     },
-    get_all_data = function() {
-      get_team_data <- function(team) {
-        roster_skaters <- self$this_weeks_skaters |>
-          dplyr::filter(
-            player_id %in%
-              self$fantasy_teams[[team]][["roster"]][["skaters"]]$player_id,
-            !(name %in%
-              c(self$fantasy_teams[[self$team]][["info"]]$old_player))
-          ) |>
-          dplyr::mutate(starting = as.numeric(starting))
-
-        roster_goalies <- self$this_weeks_goalies |>
-          filter(
-            player_id %in%
-              self$fantasy_teams[[self$team]][["roster"]][[
-                "goalies"
-              ]]$player_id,
-            !(name %in% c(self$fantasy_teams[[team]][["info"]]$old_player))
-          )
-
-        this_week_roster <- bind_rows(
-          roster_skaters,
-          roster_goalies
-        )
-
-        summary_stats <- this_week_roster |>
-          summarize(across(where(is.numeric), \(x) sum(x, na.rm = TRUE))) |>
-          select(-c(team_id, game_id, faceoff_pct, starting)) |>
-          select(fantasy_points, everything()) |>
-          rename_with(
-            ~ stringr::str_to_title(stringr::str_replace_all(.x, "_", " "))
-          ) |>
-          pivot_longer(
-            cols = everything(),
-            names_to = "statistic",
-            values_to = "value"
-          )
-      }
-      browser()
-      self$all_data <- self$fantasy_teams |>
-        names() |>
-        map(get_team_data) |>
-        set_names(self$fantasy_teams |> names())
-
-      self$weekly_points <- self$all_data |>
-        bind_rows(.id = "fantasy_team_name") |>
-        filter(statistic == "Fantasy Points") |>
-        select(-statistic)
-
-      self$weekly_standings <- self$weekly_standings |>
-        merge(self$weekly_points)
-
-      invisible(self)
-    },
 
     make_weekly_table = function() {
       self$weekly_standings |>
