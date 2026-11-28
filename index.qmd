@@ -273,7 +273,7 @@ data |>
     after = team_image
   ) |>
   cols_width(
-    team_image ~ px(80)
+    team_image ~ px(60)
   ) |>
   cols_label(
     team_image = "",
@@ -324,7 +324,7 @@ data |>
     }
 
     .gt_table tbody tr {
-        height: 80px;
+        height: 60px;
       }
     "
   )

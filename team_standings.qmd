@@ -215,7 +215,7 @@ standings |>
     )
   ) |>
   cols_width(
-    team_image ~ px(80)
+    team_image ~ px(60)
   ) |>
   cols_label(
     team_image = "",
@@ -265,7 +265,7 @@ standings |>
     }
 
     .gt_table tbody tr {
-        height: 80px;
+        height: 60px;
       }
     "
   )
@@ -719,7 +719,7 @@ data |>
           visible = FALSE,
           targets = "team_colour"
         ),
-        list(width = "80px", targets = 1)
+        list(width = "60px", targets = 1)
       ),
       dom = "t",
       scrollX = TRUE,
@@ -754,7 +754,7 @@ data |>
   ) |>
   formatStyle(
     columns = names(data),
-    height = "80px",
+    height = "60px",
     lineHeight = "100%"
   )
 # gt() |>
