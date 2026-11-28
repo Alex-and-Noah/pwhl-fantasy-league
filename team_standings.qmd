@@ -712,10 +712,6 @@ data |>
           width = "60px",
           targets = 1
         )
-        # list(
-        #   width = "10px",
-        #   targets = c(2,3,4,5,6,7,8,9,10)
-        # )
       ),
       dom = "t",
       scrollX = TRUE,
@@ -754,6 +750,13 @@ data |>
       names(data)[-1]
     ),
     height = "60px",
-    lineHeight = "100%"
+    lineHeight = "100%",
+  ) |>
+  formatStyle(
+    columns = c(
+      " ",
+      names(data)[-1]
+    ),
+    "padding-block" = "0px"
   )
 ```
