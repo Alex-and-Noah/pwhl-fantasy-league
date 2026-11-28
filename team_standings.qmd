@@ -214,6 +214,9 @@ standings |>
       fantasy_points_change_since_yesterday
     )
   ) |>
+  cols_width(
+    team_image ~ px(80)
+  ) |>
   cols_label(
     team_image = "",
     fantasy_team_name = "Team Name",
@@ -260,6 +263,10 @@ standings |>
       top: 0px !important;
       z-index: 10 !important;
     }
+
+    .gt_table tbody tr {
+        height: 80px;
+      }
     "
   )
 ```
@@ -425,28 +432,32 @@ data <- lapply(
               filter(
                 Role == "F"
               ) |>
-              select(G)
+              select(G),
+              na.rm = TRUE
           ),
           sum(
             . |>
               filter(
                 Role == "F"
               ) |>
-              select(A)
+              select(A),
+              na.rm = TRUE
           ),
           sum(
             . |>
               filter(
                 Role == "F"
               ) |>
-              select(SH)
+              select(SH),
+              na.rm = TRUE
           ),
           sum(
             . |>
               filter(
                 Role == "F"
               ) |>
-              select(BLK)
+              select(BLK),
+              na.rm = TRUE
           ),
           NA,
           NA,
@@ -455,21 +466,24 @@ data <- lapply(
               filter(
                 Role == "F"
               ) |>
-              select(W)
+              select(W),
+              na.rm = TRUE
           ),
           sum(
             . |>
               filter(
                 Role == "F"
               ) |>
-              select(OTL)
+              select(OTL),
+              na.rm = TRUE
           ),
           sum(
             . |>
               filter(
                 Role == "F"
               ) |>
-              select(Pts)
+              select(Pts),
+              na.rm = TRUE
           )
         ),
         c(
@@ -482,28 +496,32 @@ data <- lapply(
               filter(
                 Role == "D"
               ) |>
-              select(G)
+              select(G),
+              na.rm = TRUE
           ),
           sum(
             . |>
               filter(
                 Role == "D"
               ) |>
-              select(A)
+              select(A),
+              na.rm = TRUE
           ),
           sum(
             . |>
               filter(
                 Role == "D"
               ) |>
-              select(SH)
+              select(SH),
+              na.rm = TRUE
           ),
           sum(
             . |>
               filter(
                 Role == "D"
               ) |>
-              select(BLK)
+              select(BLK),
+              na.rm = TRUE
           ),
           NA,
           NA,
@@ -512,21 +530,24 @@ data <- lapply(
               filter(
                 Role == "D"
               ) |>
-              select(W)
+              select(W),
+              na.rm = TRUE
           ),
           sum(
             . |>
               filter(
                 Role == "D"
               ) |>
-              select(OTL)
+              select(OTL),
+              na.rm = TRUE
           ),
           sum(
             . |>
               filter(
                 Role == "D"
               ) |>
-              select(Pts)
+              select(Pts),
+              na.rm = TRUE
           )
         ),
         c(
@@ -543,21 +564,24 @@ data <- lapply(
               filter(
                 Role == "G"
               ) |>
-              select(SVS)
+              select(SVS),
+              na.rm = TRUE
           ),
           sum(
             . |>
               filter(
                 Role == "G"
               ) |>
-              select(SO)
+              select(SO),
+              na.rm = TRUE
           ),
           sum(
             . |>
               filter(
                 Role == "G"
               ) |>
-              select(W)
+              select(W),
+              na.rm = TRUE
           ),
           sum(
             . |>
@@ -571,7 +595,8 @@ data <- lapply(
               filter(
                 Role == "G"
               ) |>
-              select(Pts)
+              select(Pts),
+              na.rm = TRUE
           )
         ),
         c(
@@ -600,7 +625,7 @@ data <- lapply(
             na.rm = TRUE
           ),
           sum(
-            .$BLK,
+            .$SO,
             na.rm = TRUE
           ),
           sum(
@@ -681,18 +706,24 @@ data <- lapply(
 
 data |>
   datatable(
+    extensions = "FixedColumns",
     escape = FALSE,
     rownames = FALSE,
     options = list(
       paging = FALSE,
       lengthChange = FALSE,
       searching = FALSE,
+      autoWidth = TRUE,
       columnDefs = list(
         list(
           visible = FALSE,
           targets = "team_colour"
-        )
-      )
+        ),
+        list(width = "80px", targets = 1)
+      ),
+      dom = "t",
+      scrollX = TRUE,
+      fixedColumns = list(leftColumns = 1)
     )
   ) |>
   formatStyle(
@@ -720,6 +751,11 @@ data |>
       data$team_colour,
       data$team_colour
     )
+  ) |>
+  formatStyle(
+    columns = names(data),
+    height = "80px",
+    lineHeight = "100%"
   )
 # gt() |>
 # text_transform(
