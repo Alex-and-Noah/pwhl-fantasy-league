@@ -759,12 +759,15 @@ data |>
       data$team_colour,
       data$team_colour
     )
+  ) |>
+  formatStyle(
+    columns = c(
+      " ",
+      names(data)[-1]
+    ),
+    height = "60px",
+    lineHeight = "100%"
   )
-  # formatStyle(
-  #   columns = names(data),
-  #   height = "60px",
-  #   lineHeight = "100%"
-  # )
 # gt() |>
 # text_transform(
 #   locations = cells_body(
