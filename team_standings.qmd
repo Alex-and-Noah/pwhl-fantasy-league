@@ -709,6 +709,7 @@ data |>
     extensions = "FixedColumns",
     escape = FALSE,
     rownames = FALSE,
+    colnames = c(" " = "Team"),
     options = list(
       paging = FALSE,
       lengthChange = FALSE,
@@ -734,7 +735,7 @@ data |>
     )
   ) |>
   formatStyle(
-    columns = "Team",
+    columns = " ",
     target = "row",
     valueColumns = "team_colour",
     backgroundColor = styleEqual(
@@ -752,18 +753,18 @@ data |>
     textAlign = "center"
   ) |>
   formatStyle(
-    columns = "Team",
+    columns = " ",
     valueColumns = "team_colour",
     backgroundColor = styleEqual(
       data$team_colour,
       data$team_colour
     )
-  ) |>
-  formatStyle(
-    columns = names(data),
-    height = "60px",
-    lineHeight = "100%"
   )
+  # formatStyle(
+  #   columns = names(data),
+  #   height = "60px",
+  #   lineHeight = "100%"
+  # )
 # gt() |>
 # text_transform(
 #   locations = cells_body(
