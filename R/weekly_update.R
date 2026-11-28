@@ -9,6 +9,24 @@ library(htmltools)
 library(keyring)
 library(R6)
 
+set.seed(1)
+
+df <- read.csv("data/newsletter.csv")
+
+spotlight <- df |>
+  filter(!is.na(bio)) |>
+  slice_sample(n = 1)
+
+# Uncomment when done testing
+# df |>
+#   mutate(
+#     bio = case_when(
+#       team == spotlight$team ~ NA,
+#       .default = bio
+#     )
+#   ) |>
+#   write.csv("data/newsletter.csv", row.names = FALSE)
+
 WeeklyUpdate <- R6::R6Class(
   classname = "WeeklyUpdate",
   public = list(
@@ -19,6 +37,7 @@ WeeklyUpdate <- R6::R6Class(
     roster_goalies = NULL,
     this_week_roster = NULL,
     three_stars = NULL,
+    spotlight = NULL,
     all_data = NULL,
     summary_stats = NULL,
     current_date = NULL,
@@ -31,7 +50,12 @@ WeeklyUpdate <- R6::R6Class(
     weekly_points = NULL,
     weekly_standings = NULL,
     weekly_standings_table = NULL,
+    email_data = NULL,
     initialize = function(team = NA, current_date = Sys.Date()) {
+      self$email_data <- read.csv("data/newsletter.csv")
+
+      self$spotlight <- spotlight
+
       self$season_id <- readRDS("data/season_id.RDS")
 
       player_boxes_per_game <- readRDS(glue(
@@ -56,6 +80,9 @@ WeeklyUpdate <- R6::R6Class(
           game_date < self$current_date,
           game_date >= self$last_week
         )
+
+      # overwrite so code still works when season is young
+      self$last_week <- max(self$last_week, current_schedule$game_date |> min())
 
       this_weeks_games <- current_schedule$game_id |> c()
 
@@ -106,7 +133,7 @@ WeeklyUpdate <- R6::R6Class(
       self$team <- team
       self$name <- self$fantasy_teams[[self$team]]$info$participant_name
       self$get_personalized_stats()
-      self$get_all_data()
+      # self$get_all_data()
       self$make_email()
     },
 
@@ -217,7 +244,7 @@ WeeklyUpdate <- R6::R6Class(
             values_to = "value"
           )
       }
-
+      browser()
       self$all_data <- self$fantasy_teams |>
         names() |>
         map(get_team_data) |>
@@ -341,156 +368,6 @@ WeeklyUpdate <- R6::R6Class(
     background-color: #e0dedeff;
   }
   "
-        )
-    },
-
-    make_extras_table = function() {
-      self$summary_stats |>
-        filter(
-          !(statistic %in%
-            c(
-              "Fantasy Points",
-              "Goals",
-              "Assists",
-              "Shots",
-              "Blocked Shots",
-              "Saves",
-              "Shutout",
-              "Points",
-              "Unique Games",
-              "Win",
-              "Ot Loss",
-              "Unique Players",
-              "Time On Ice",
-              "Unique Wins",
-              "Unique Ot Losses",
-              "Total Games"
-            ))
-        ) |>
-        gt(rowname_col = "statistic") |>
-        fmt_integer(
-          columns = value,
-          rows = c(1, 2, 5:last_col())
-        ) |>
-        tab_row_group(
-          label = "Skater Stats",
-          rows = c(
-            "Hits",
-            "Penalty Minutes",
-            "Plus Minus",
-            "Faceoff Attempts",
-            "Faceoff Wins",
-            "Faceoff Losses"
-          )
-        ) |>
-        tab_row_group(
-          label = "Goalie Stats",
-          rows = c(
-            "Goals Against",
-            "Shots Against"
-          )
-        ) |>
-        row_group_order(
-          groups = c("Skater Stats", "Goalie Stats")
-        ) |>
-        tab_header(
-          title = div(
-            HTML(
-              web_image(
-                self$fantasy_teams[[team]]$info$team_image
-              )
-            ),
-            div(
-              team
-            ),
-            HTML(
-              web_image(
-                self$fantasy_teams[[team]]$info$team_image
-              )
-            ),
-            style = css(
-              `display` = "flex",
-              `justify-content` = "center",
-              `align-items` = "center"
-            )
-          )
-        ) |>
-        tab_options(
-          table.background.color = '#F5F5F5',
-          heading.background.color = self$fantasy_teams[[
-            team
-          ]]$info$team_colour,
-          table.font.size = px(16),
-          table.border.top.color = 'transparent',
-          table.border.bottom.color = 'transparent',
-          table_body.hlines.color = 'transparent',
-          table_body.border.bottom.color = 'transparent',
-          column_labels.hidden = TRUE
-        ) |>
-        opt_css(
-          css = '
-                table tr:nth-child(odd) {
-                background-color: #e0dedeff;
-                }
-                '
-        )
-    },
-
-    make_game_table = function() {
-      self$game_outcomes |>
-        gt() |>
-        fmt_duration(
-          columns = "value",
-          rows = statistic == "Time On Ice",
-          input_units = "minutes",
-          output_units = c("hours", "minutes", "seconds"),
-        ) |>
-        fmt_integer(
-          columns = value,
-          rows = c(2:last_col())
-        ) |>
-        tab_header(
-          title = div(
-            HTML(
-              web_image(
-                self$fantasy_teams[[self$team]]$info$team_image
-              )
-            ),
-            div(
-              self$team
-            ),
-            HTML(
-              web_image(
-                self$fantasy_teams[[self$team]]$info$team_image
-              )
-            ),
-            style = css(
-              `display` = "flex",
-              `justify-content` = "center",
-              `align-items` = "center"
-            )
-          )
-        ) |>
-        tab_options(
-          table.background.color = '#F5F5F5',
-          column_labels.hidden = TRUE,
-          heading.background.color = self$fantasy_teams[[
-            self$team
-          ]]$info$team_colour,
-          table.font.size = px(16),
-          table.border.top.color = 'transparent',
-          table.border.bottom.color = 'transparent',
-          table_body.hlines.color = 'transparent',
-          table_body.border.bottom.color = 'transparent',
-          column_labels.border.bottom.color = 'transparent',
-          column_labels.border.top.color = 'transparent'
-        ) |>
-        opt_css(
-          css = '
-              table tr:nth-child(odd) {
-              background-color: #e0dedeff;
-              }
-              '
         )
     },
 
@@ -796,7 +673,8 @@ WeeklyUpdate <- R6::R6Class(
         ) |>
         cols_label(
           weekly_rank_icon = "",
-          Headshot = ""
+          Headshot = "",
+          Logo = ""
         ) |>
         cols_hide(
           c(
@@ -884,11 +762,14 @@ WeeklyUpdate <- R6::R6Class(
         select(value) |>
         as.numeric()
 
+      # browser()
+
       standing_change <- self$weekly_standings |>
         filter(fantasy_team_name == self$team) |>
         mutate(
-          delta = .data[[glue("standings_{self$current_date}")]] -
-            .data[[glue("standings_{self$last_week}")]],
+          delta = (.data[[glue("standings_{self$current_date}")]] -
+            .data[[glue("standings_{self$last_week}")]]) |>
+            as.numeric(),
           expression = case_when(
             delta == 0 ~ "Over the past week your position did not change.",
             delta < 0 ~ glue::glue(
@@ -901,15 +782,11 @@ WeeklyUpdate <- R6::R6Class(
           )
         )
 
-      game_table <- self$make_game_table()
-
       fantasy_point_table <- self$make_point_table()
 
       three_stars_table <- self$make_three_stars_table()
 
       weekly_standings_table <- self$make_weekly_table()
-
-      name <- stringr::str_extract(self$team, '(?<=\\()[^\\)]+(?=\\))')
 
       compose_email(
         body = md(
@@ -919,9 +796,13 @@ WeeklyUpdate <- R6::R6Class(
 
 Here is your weekly PWHL Fantasy League Update! This week's email is sponsored by Meadow and Rambouillet. Thank you to our sponsors!
 
+## This Week's Spotlight: {self$spotlight$team}
+
+{self$spotlight$bio}
+
 ## Your Overview
 
-During the week between {format(self$current_date-7, '%A, %B %d')} and {format(self$current_date, '%A, %B %d')} {self$team} had {unique_players} out of 12 players playing across {unique_games} game(s).
+Since {format(self$last_week, '%A, %B %d')} {self$team} had {unique_players} out of 12 players playing across {unique_games} game(s).
 
 {stringr::str_squish(as_raw_html(fantasy_point_table))}
 
@@ -962,7 +843,6 @@ season_id <- readRDS("data/season_id.RDS")
 for (team in readRDS(glue::glue("data/fantasy_teams_season_{season_id}.RDS")) |>
   names()) {
   WeeklyUpdate$new(
-    team,
-    current_date = as.Date("2026-04-25")
+    team
   )
 }

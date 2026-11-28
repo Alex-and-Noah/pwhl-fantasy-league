@@ -81,13 +81,14 @@ compute_standings <- function(
       fantasy_points_one_week_ago = !!sym(
         paste0(
           "fantasy_points_",
-          max(current_date - days(7), current_schedule$game_date |> min())
+          max(
+            current_date - days(8),
+            current_schedule$game_date |> min()
+          )
         )
-      )
-    ) |>
-    replace_na(
-      list(
-        fantasy_points_one_week_ago = 0
+      ),
+      fantasy_points_one_week_ago = case_when(
+        current_date - days(8) < (current_schedule$game_date |> min()) ~ 0
       )
     ) |>
     arrange(
