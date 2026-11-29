@@ -119,14 +119,17 @@ get_fantasy_teams <- function(
           "info"
         ]],
         player_boxes_per_game[
-          current_schedule |>
-            filter(
-              game_date <= current_date
-            ) |>
-            select(
-              game_id
-            ) |>
-            pull()
+          intersect(
+            names(player_boxes_per_game),
+            current_schedule |>
+              filter(
+                game_date <= current_date
+              ) |>
+              select(
+                game_id
+              ) |>
+              pull()
+          )
         ]
       )
 
@@ -156,14 +159,17 @@ get_fantasy_teams <- function(
             "info"
           ]],
           player_boxes_per_game[
-            current_schedule |>
-              filter(
-                game_date == d
-              ) |>
-              select(
-                game_id
-              ) |>
-              pull()
+            intersect(
+              names(player_boxes_per_game),
+              current_schedule |>
+                filter(
+                  game_date <= current_date
+                ) |>
+                select(
+                  game_id
+                ) |>
+                pull()
+            )
           ]
         ) |>
           map(
