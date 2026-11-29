@@ -228,8 +228,7 @@ data <- standings |>
       "\" style=\"width:5vh;\">"
     )
   )
-  
-  
+
 data |>
   gt() |>
   fmt_icon(
