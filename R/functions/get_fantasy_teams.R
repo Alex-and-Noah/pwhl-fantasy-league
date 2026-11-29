@@ -163,7 +163,7 @@ get_fantasy_teams <- function(
               names(player_boxes_per_game),
               current_schedule |>
                 filter(
-                  game_date <= current_date
+                  game_date == d
                 ) |>
                 select(
                   game_id
