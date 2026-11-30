@@ -126,7 +126,7 @@ if (
         y = standings,
         image = team_image
       ),
-      size = 0.05
+      size = 0.04
       # width = 0.5,
       # height = 0.5
     ) +
