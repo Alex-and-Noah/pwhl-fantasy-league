@@ -127,6 +127,10 @@ if (
         image = team_image
       )
     ) +
+    labs(
+      x = "Day number",
+      y = "Standings"
+    ) +
     scale_color_identity() +
     scale_y_reverse() +
     guides(
