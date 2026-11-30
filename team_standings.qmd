@@ -35,7 +35,7 @@ fantasy_teams <- readRDS(
 )
 ```
 
-```{r "standings over time", fig.width=12,fig.height=8}
+```{r "standings over time", fig.width=12,fig.height=12}
 #| title: "Standings over time"
 if (
   current_schedule |>
@@ -126,7 +126,7 @@ if (
         y = standings,
         image = team_image
       ),
-      size = 0.04
+      size = 0.1
       # width = 0.5,
       # height = 0.5
     ) +
