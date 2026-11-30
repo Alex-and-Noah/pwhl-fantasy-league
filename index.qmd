@@ -1,5 +1,5 @@
 ---
-title: "UNDER DEVELOPMENT UNTIL PRESEASON STARTS"
+title: "2026-2027 PWHL Fantasy League"
 execute:
   echo: false
   warning: false
@@ -560,7 +560,25 @@ next_game_day <- readRDS(
   glue("data/next_game_day_season_{season_id}.RDS")
 )
 
-p_args <- current_schedule |>
+if (
+  length(
+    next_game_day
+  ) == 0
+) {
+  value_box(
+    title = "No data available",
+    showcase = bs_icon(
+      "hourglass-split",
+      size = "6vh"
+    ),
+    value = tags$p(
+      "No more games this season :(",
+      style = "font-size: 4vh;"
+    ),
+    theme = "danger"
+  )
+} else {
+  p_args <- current_schedule |>
   filter(
     game_date == next_game_day
   ) |>
@@ -629,6 +647,8 @@ value_box(
   theme = "success",
   !!!p_args
 )
+}
+
 ```
 
 ```{r "prize pool thermometer"}
