@@ -35,7 +35,7 @@ fantasy_teams <- readRDS(
 )
 ```
 
-```{r "standings over time", fig.width=12,fig.height=5}
+```{r "standings over time", fig.width=12,fig.height=8}
 #| title: "Standings over time"
 if (
   current_schedule |>
