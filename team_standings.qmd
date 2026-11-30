@@ -114,7 +114,7 @@ if (
         y = standings,
         colour = team_colour
       ),
-      size = 15
+      size = 25
     ) +
     geom_image(
       data = data |>
@@ -125,7 +125,10 @@ if (
         x = day_number,
         y = standings,
         image = team_image
-      )
+      ),
+      size = 0.04
+      # width = 0.5,
+      # height = 0.5
     ) +
     labs(
       x = "Day number",
