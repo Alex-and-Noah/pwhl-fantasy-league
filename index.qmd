@@ -792,8 +792,7 @@ p <- ggplot(
   theme(
     plot.title = element_text(
       size = 50,
-      hjust = 0.5,
-      vjust = -5
+      hjust = 0.5
     )
   ) +
   coord_flip()
