@@ -769,7 +769,7 @@ p <- ggplot(
   }
 
   p +
-  theme_void() +
+  # theme_void() +
   annotate(
     geom = "text", 
     x = 1.1, 
@@ -795,8 +795,7 @@ p <- ggplot(
     color = "black", 
     fontface = "bold"
   ) +
-  expand_limits(x=1.2) + 
-  coord_flip()
+  coord_flip(xlim = c(0.8,1.2)) 
 ```
 
 ```{r "Text: last update (data)"}
