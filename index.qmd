@@ -653,46 +653,136 @@ value_box(
 
 ```{r "prize pool thermometer"}
 
-pool <- 0
+pool <- 120
 
 temps <- data.table(temp = seq(from = 0, to = pool, by = 0.01))
 temps[, temp1 := shift(temp, 1)]
 
-ggplot(temps, aes(x = 1)) +
+temps <- temps[-1]
+
+p <- ggplot(
+  temps,
+  aes(
+    x = rep(
+      1,
+      times = nrow(temps)
+    )
+  )
+) +
   geom_segment(
-    aes(y = 0, yend = 10 * length(team_info)),
+    aes(
+      y = 0,
+      yend = 10 * length(fantasy_teams)
+    ),
     linewidth = 10,
     lineend = c("round"),
     color = "black"
   ) +
   geom_segment(
-    aes(y = 0, yend = 10 * length(team_info)),
+    aes(
+      y = 0,
+      yend = 10 * length(fantasy_teams)
+    ),
     linewidth = 9,
     lineend = c("round"),
     color = "white"
-  ) +
-  geom_segment(
-    data = temps[1:1000],
-    aes(y = temp, yend = temp1),
-    color = "#5F259F",
-    lineend = c("round"),
-    linewidth = 9
-  ) +
-  geom_segment(
-    data = temps[-(1:1000)],
-    aes(y = temp, yend = temp1),
-    color = "#5F259F",
-    lineend = c("square"),
-    linewidth = 9
-  ) +
-  theme_void() +
-  labs(
-    title = paste0("Prize pool: ", pool, "$")
-  ) +
-  theme(
-    plot.title = element_text(size = 50, hjust = 0.5)
-  ) +
-  coord_flip()
+  )
+
+  if (pool < 10 * length(fantasy_teams)) {
+    p <- p +
+      geom_segment(
+        data = temps,
+        aes(
+          y = 0,
+          yend = 5,
+        ),
+        color = "#5F259F",
+        lineend = c("round"),
+        linewidth = 9
+      ) +
+      geom_segment(
+        data = temps,
+        aes(
+          y = 5,
+          yend = pool/2,
+        ),
+        color = "#5F259F",
+        lineend = c("square"),
+        linewidth = 9
+      ) +
+      geom_segment(
+        data = temps,
+        aes(
+          y = pool/2,
+          yend = pool,
+        ),
+        color = "red",
+        lineend = c("square"),
+        linewidth = 9
+      )
+  } else {
+    p <- p +
+      geom_segment(
+        data = temps,
+        aes(
+          y = 0,
+          yend = 5,
+        ),
+        color = "#5F259F",
+        lineend = c("round"),
+        linewidth = 9
+      ) +
+      geom_segment(
+        data = temps,
+        aes(
+          y = 5,
+          yend = pool/2,
+        ),
+        color = "#5F259F",
+        lineend = c("square"),
+        linewidth = 9
+      ) +
+      geom_segment(
+        data = temps,
+        aes(
+          y = pool/2,
+          yend = pool - 5,
+        ),
+        color = "red",
+        lineend = c("square"),
+        linewidth = 9
+      ) +
+      geom_segment(
+        data = temps,
+        aes(
+          y = pool - 5,
+          yend = pool,
+        ),
+        color = "red",
+        lineend = c("round"),
+        linewidth = 9
+      )
+  }
+
+  # p +
+  # theme_void() +
+  # labs(
+  #   title = paste0("Prize pool: $", pool),
+  #   subtitle = paste0("Humane society: $", pool/2, ", Winner: $", pool/2)
+  # ) +
+  # theme(
+  #   plot.title = element_text(
+  #     size = 50,
+  #     hjust = 0.5,
+  #     vjust = -10
+  #   ),
+  #   plot.subtitle = element_text(
+  #     size = 40,
+  #     hjust = 0.5,
+  #     vjust = -15
+  #   )
+  # ) +
+  # coord_flip()
 ```
 
 ```{r "Text: last update (data)"}
