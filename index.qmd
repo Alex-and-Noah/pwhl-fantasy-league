@@ -769,7 +769,16 @@ p <- ggplot(
   }
 
   p +
-  theme_void() +
+  # theme_void() +
+  annotate(
+    geom = "text", 
+    x = 1.1, 
+    y = pool/2, 
+    label = paste0("Prize pool: $", pool), 
+    color = "black", 
+    fontface = "bold",
+    size = 20
+  ) +
   annotate(
     geom = "text", 
     x = 1, 
@@ -785,15 +794,6 @@ p <- ggplot(
     label = paste0("Humane society: $", pool/2), 
     color = "black", 
     fontface = "bold"
-  ) +
-  labs(
-    title = paste0("Prize pool: $", pool)
-  ) +
-  theme(
-    plot.title = element_text(
-      size = 50,
-      hjust = 0.5
-    )
   ) +
   coord_flip()
 ```
