@@ -769,7 +769,7 @@ p <- ggplot(
   }
 
   p +
-  # theme_void() +
+  theme_void() +
   annotate(
     geom = "text", 
     x = 1.1, 
