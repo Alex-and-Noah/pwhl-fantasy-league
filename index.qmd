@@ -795,6 +795,7 @@ p <- ggplot(
     color = "black", 
     fontface = "bold"
   ) +
+  expand_limits(x=1.2) + 
   coord_flip()
 ```
 
