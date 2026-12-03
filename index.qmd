@@ -37,6 +37,10 @@ current_date <- readRDS(
 team_info <- readRDS(
   glue::glue("data/team_info_season_{season_id}.RDS")
 )
+
+fantasy_teams <- readRDS(
+  glue::glue("data/fantasy_teams_season_{season_id}.RDS")
+)
 ```
 
 ```{r "today's games"}
@@ -653,7 +657,7 @@ value_box(
 
 ```{r "prize pool thermometer"}
 
-pool <- 120
+pool <- 150
 
 temps <- data.table(temp = seq(from = 0, to = pool, by = 0.01))
 temps[, temp1 := shift(temp, 1)]
@@ -707,7 +711,7 @@ p <- ggplot(
           yend = pool/2,
         ),
         color = "#5F259F",
-        lineend = c("square"),
+        lineend = c("butt"),
         linewidth = 9
       ) +
       geom_segment(
@@ -716,8 +720,8 @@ p <- ggplot(
           y = pool/2,
           yend = pool,
         ),
-        color = "red",
-        lineend = c("square"),
+        color = "#ef3f43",
+        lineend = c("butt"),
         linewidth = 9
       )
   } else {
@@ -739,7 +743,7 @@ p <- ggplot(
           yend = pool/2,
         ),
         color = "#5F259F",
-        lineend = c("square"),
+        lineend = c("butt"),
         linewidth = 9
       ) +
       geom_segment(
@@ -748,8 +752,8 @@ p <- ggplot(
           y = pool/2,
           yend = pool - 5,
         ),
-        color = "red",
-        lineend = c("square"),
+        color = "#ef3f43",
+        lineend = c("butt"),
         linewidth = 9
       ) +
       geom_segment(
@@ -758,31 +762,41 @@ p <- ggplot(
           y = pool - 5,
           yend = pool,
         ),
-        color = "red",
+        color = "#ef3f43",
         lineend = c("round"),
         linewidth = 9
       )
   }
 
-  # p +
-  # theme_void() +
-  # labs(
-  #   title = paste0("Prize pool: $", pool),
-  #   subtitle = paste0("Humane society: $", pool/2, ", Winner: $", pool/2)
-  # ) +
-  # theme(
-  #   plot.title = element_text(
-  #     size = 50,
-  #     hjust = 0.5,
-  #     vjust = -10
-  #   ),
-  #   plot.subtitle = element_text(
-  #     size = 40,
-  #     hjust = 0.5,
-  #     vjust = -15
-  #   )
-  # ) +
-  # coord_flip()
+  p +
+  theme_void() +
+  annotate(
+    geom = "text", 
+    x = 1, 
+    y = pool/4, 
+    label = paste0("Winner: $", pool/2), 
+    color = "white", 
+    fontface = "bold"
+  ) +
+  annotate(
+    geom = "text", 
+    x = 1, 
+    y = 3*pool/4, 
+    label = paste0("Humane society: $", pool/2), 
+    color = "black", 
+    fontface = "bold"
+  ) +
+  labs(
+    title = paste0("Prize pool: $", pool)
+  ) +
+  theme(
+    plot.title = element_text(
+      size = 50,
+      hjust = 0.5,
+      vjust = -15
+    )
+  ) +
+  coord_flip()
 ```
 
 ```{r "Text: last update (data)"}
