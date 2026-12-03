@@ -793,7 +793,7 @@ p <- ggplot(
     plot.title = element_text(
       size = 50,
       hjust = 0.5,
-      vjust = -15
+      vjust = -5
     )
   ) +
   coord_flip()
