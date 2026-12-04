@@ -1004,7 +1004,37 @@ pwhl_teams <- function(
           "team_logo" = c(team_info[[i]]$logo)
         )
 
-        if (season_id >= 7) {
+        if (season_id >= 10) {
+          team_code <- c(
+            "BOS",
+            "DET",
+            "HAM",
+            "MIN",
+            "MTL",
+            "NY",
+            "OTT",
+            "SJ",
+            "SEA",
+            "TOR",
+            "VAN",
+            "VGS"
+          )
+
+          team_label <- c(
+            "Boston",
+            "Detroit",
+            "Hamilton",
+            "Minnesota",
+            "Montreal",
+            "New York",
+            "Ottawa",
+            "San Jose",
+            "Seattle",
+            "Toronto",
+            "Vancouver",
+            "Vegas"
+          )
+        } else if (season_id >= 7) {
           team_code <- c(
             "BOS",
             "MIN",
