@@ -37,6 +37,10 @@ current_date <- readRDS(
 team_info <- readRDS(
   glue::glue("data/team_info_season_{season_id}.RDS")
 )
+
+fantasy_teams <- readRDS(
+  glue::glue("data/fantasy_teams_season_{season_id}.RDS")
+)
 ```
 
 ```{r "today's games"}
@@ -653,46 +657,167 @@ value_box(
 
 ```{r "prize pool thermometer"}
 
-pool <- 0
+pool <- 150
 
 temps <- data.table(temp = seq(from = 0, to = pool, by = 0.01))
 temps[, temp1 := shift(temp, 1)]
 
-ggplot(temps, aes(x = 1)) +
+temps <- temps[-1]
+
+linewidth = 20
+
+p <- ggplot(
+  temps,
+  aes(
+    x = rep(
+      1,
+      times = nrow(temps)
+    )
+  )
+) +
   geom_segment(
-    aes(y = 0, yend = 10 * length(team_info)),
-    linewidth = 10,
+    aes(
+      y = 0,
+      yend = 10 * length(fantasy_teams)
+    ),
+    linewidth = linewidth,
     lineend = c("round"),
     color = "black"
   ) +
   geom_segment(
-    aes(y = 0, yend = 10 * length(team_info)),
-    linewidth = 9,
+    aes(
+      y = 0,
+      yend = 10 * length(fantasy_teams)
+    ),
+    linewidth = 0.9*linewidth,
     lineend = c("round"),
     color = "white"
-  ) +
-  geom_segment(
-    data = temps[1:1000],
-    aes(y = temp, yend = temp1),
-    color = "#5F259F",
-    lineend = c("round"),
-    linewidth = 9
-  ) +
-  geom_segment(
-    data = temps[-(1:1000)],
-    aes(y = temp, yend = temp1),
-    color = "#5F259F",
-    lineend = c("square"),
-    linewidth = 9
-  ) +
+  )
+
+  if (pool < 10 * length(fantasy_teams)) {
+    p <- p +
+      geom_segment(
+        data = temps,
+        aes(
+          y = 0,
+          yend = 0.5*linewidth,
+        ),
+        color = "#5F259F",
+        lineend = c("round"),
+        linewidth = 0.9*linewidth
+      ) +
+      geom_segment(
+        data = temps,
+        aes(
+          y = 0.5*linewidth,
+          yend = pool/2,
+        ),
+        color = "#5F259F",
+        lineend = c("butt"),
+        linewidth = 0.9*linewidth
+      ) +
+      geom_segment(
+        data = temps,
+        aes(
+          y = pool/2,
+          yend = pool,
+        ),
+        color = "#9d6dd1ff",
+        lineend = c("butt"),
+        linewidth = 0.9*linewidth
+      )
+  } else {
+    p <- p +
+      geom_segment(
+        data = temps,
+        aes(
+          y = 0,
+          yend = 0.5*linewidth,
+        ),
+        color = "#5F259F",
+        lineend = c("round"),
+        linewidth = 0.9*linewidth
+      ) +
+      geom_segment(
+        data = temps,
+        aes(
+          y = 0.5*linewidth,
+          yend = pool/2,
+        ),
+        color = "#5F259F",
+        lineend = c("butt"),
+        linewidth = 0.9*linewidth
+      ) +
+      geom_segment(
+        data = temps,
+        aes(
+          y = pool/2,
+          yend = pool - 0.5*linewidth,
+        ),
+        color = "#9d6dd1ff",
+        lineend = c("butt"),
+        linewidth = 0.9*linewidth
+      ) +
+      geom_segment(
+        data = temps,
+        aes(
+          y = pool - 0.5*linewidth,
+          yend = pool,
+        ),
+        color = "#9d6dd1ff",
+        lineend = c("round"),
+        linewidth = 0.9*linewidth
+      )
+  }
+
+  p +
   theme_void() +
-  labs(
-    title = paste0("Prize pool: ", pool, "$")
+  annotate(
+    geom = "text", 
+    x = 1.13, 
+    y = 5 * length(fantasy_teams), 
+    label = paste0("Prize pool: $", pool), 
+    color = "black", 
+    fontface = "bold",
+    size = 20
   ) +
-  theme(
-    plot.title = element_text(size = 50, hjust = 0.5)
+  annotate(
+    geom = "text", 
+    x = 1.05, 
+    y = pool/4, 
+    label = "Winner:", 
+    color = "black", 
+    fontface = "bold",
+    size = 11
   ) +
-  coord_flip()
+  annotate(
+    geom = "text", 
+    x = 1, 
+    y = pool/4, 
+    label = paste0("$", pool/2), 
+    color = "white", 
+    fontface = "bold",
+    size = 11
+  ) +
+  annotate(
+    geom = "text", 
+    x = 0.95, 
+    y = 3*pool/4, 
+    label = "Humane Society:", 
+    color = "black", 
+    fontface = "bold",
+    size = 11
+  ) +
+  annotate(
+    geom = "text", 
+    x = 1, 
+    y = 3*pool/4, 
+    label = paste0("$", pool/2), 
+    color = "black", 
+    fontface = "bold",
+    size = 11
+  ) +
+  coord_flip(xlim = c(0.8,1.2)) 
 ```
 
 ```{r "Text: last update (data)"}
