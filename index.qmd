@@ -783,7 +783,7 @@ p <- ggplot(
   ) +
   annotate(
     geom = "text", 
-    x = 1.04, 
+    x = 1.05, 
     y = pool/4, 
     label = "Winner:", 
     color = "black", 
@@ -801,7 +801,7 @@ p <- ggplot(
   ) +
   annotate(
     geom = "text", 
-    x = 0.96, 
+    x = 0.95, 
     y = 3*pool/4, 
     label = "Humane Society:", 
     color = "black", 
