@@ -664,6 +664,8 @@ temps[, temp1 := shift(temp, 1)]
 
 temps <- temps[-1]
 
+linewidth = 20
+
 p <- ggplot(
   temps,
   aes(
@@ -678,7 +680,7 @@ p <- ggplot(
       y = 0,
       yend = 10 * length(fantasy_teams)
     ),
-    linewidth = 10,
+    linewidth = linewidth,
     lineend = c("round"),
     color = "black"
   ) +
@@ -687,7 +689,7 @@ p <- ggplot(
       y = 0,
       yend = 10 * length(fantasy_teams)
     ),
-    linewidth = 9,
+    linewidth = 0.9*linewidth,
     lineend = c("round"),
     color = "white"
   )
@@ -698,21 +700,21 @@ p <- ggplot(
         data = temps,
         aes(
           y = 0,
-          yend = 5,
+          yend = 0.5*linewidth,
         ),
         color = "#5F259F",
         lineend = c("round"),
-        linewidth = 9
+        linewidth = 0.9*linewidth
       ) +
       geom_segment(
         data = temps,
         aes(
-          y = 5,
+          y = 0.5*linewidth,
           yend = pool/2,
         ),
         color = "#5F259F",
         lineend = c("butt"),
-        linewidth = 9
+        linewidth = 0.9*linewidth
       ) +
       geom_segment(
         data = temps,
@@ -720,9 +722,9 @@ p <- ggplot(
           y = pool/2,
           yend = pool,
         ),
-        color = "#ef3f43",
+        color = "#9d6dd1ff",
         lineend = c("butt"),
-        linewidth = 9
+        linewidth = 0.9*linewidth
       )
   } else {
     p <- p +
@@ -730,41 +732,41 @@ p <- ggplot(
         data = temps,
         aes(
           y = 0,
-          yend = 5,
+          yend = 0.5*linewidth,
         ),
         color = "#5F259F",
         lineend = c("round"),
-        linewidth = 9
+        linewidth = 0.9*linewidth
       ) +
       geom_segment(
         data = temps,
         aes(
-          y = 5,
+          y = 0.5*linewidth,
           yend = pool/2,
         ),
         color = "#5F259F",
         lineend = c("butt"),
-        linewidth = 9
+        linewidth = 0.9*linewidth
       ) +
       geom_segment(
         data = temps,
         aes(
           y = pool/2,
-          yend = pool - 5,
+          yend = pool - 0.5*linewidth,
         ),
-        color = "#ef3f43",
+        color = "#9d6dd1ff",
         lineend = c("butt"),
-        linewidth = 9
+        linewidth = 0.9*linewidth
       ) +
       geom_segment(
         data = temps,
         aes(
-          y = pool - 5,
+          y = pool - 0.5*linewidth,
           yend = pool,
         ),
-        color = "#ef3f43",
+        color = "#9d6dd1ff",
         lineend = c("round"),
-        linewidth = 9
+        linewidth = 0.9*linewidth
       )
   }
 
@@ -773,7 +775,7 @@ p <- ggplot(
   annotate(
     geom = "text", 
     x = 1.1, 
-    y = pool/2, 
+    y = 5 * length(fantasy_teams), 
     label = paste0("Prize pool: $", pool), 
     color = "black", 
     fontface = "bold",
@@ -781,19 +783,39 @@ p <- ggplot(
   ) +
   annotate(
     geom = "text", 
+    x = 1.035, 
+    y = pool/4, 
+    label = "Winner:", 
+    color = "black", 
+    fontface = "bold",
+    size = 11
+  ) +
+  annotate(
+    geom = "text", 
     x = 1, 
     y = pool/4, 
-    label = paste0("Winner: $", pool/2), 
+    label = paste0("$", pool/2), 
     color = "white", 
-    fontface = "bold"
+    fontface = "bold",
+    size = 11
+  ) +
+  annotate(
+    geom = "text", 
+    x = 0.965, 
+    y = 3*pool/4, 
+    label = "Humane Society:", 
+    color = "black", 
+    fontface = "bold",
+    size = 11
   ) +
   annotate(
     geom = "text", 
     x = 1, 
     y = 3*pool/4, 
-    label = paste0("Humane society: $", pool/2), 
+    label = paste0("$", pool/2), 
     color = "black", 
-    fontface = "bold"
+    fontface = "bold",
+    size = 11
   ) +
   coord_flip(xlim = c(0.8,1.2)) 
 ```
