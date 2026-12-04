@@ -51,7 +51,11 @@ WeeklyUpdate <- R6::R6Class(
     weekly_standings = NULL,
     weekly_standings_table = NULL,
     email_data = NULL,
-    initialize = function(team = NA, current_date = Sys.Date()) {
+    email_content = NULL,
+    debug = NULL,
+    initialize = function(team = NA, current_date = Sys.Date(), debug = FALSE) {
+      self$debug <- debug
+
       self$email_data <- read.csv("data/newsletter.csv")
 
       self$spotlight <- spotlight
@@ -135,6 +139,7 @@ WeeklyUpdate <- R6::R6Class(
       self$get_personalized_stats()
       # self$get_all_data()
       self$make_email()
+      self$send_email()
     },
 
     get_personalized_stats = function() {
@@ -697,7 +702,7 @@ WeeklyUpdate <- R6::R6Class(
         )
     },
 
-    make_email = function() {
+    make_email = function(debug = FALSE) {
       unique_players <- self$game_outcomes |>
         filter(statistic == "Unique Players") |>
         select(value) |>
@@ -707,8 +712,6 @@ WeeklyUpdate <- R6::R6Class(
         filter(statistic == "Unique Games") |>
         select(value) |>
         as.numeric()
-
-      # browser()
 
       standing_change <- self$weekly_standings |>
         filter(fantasy_team_name == self$team) |>
@@ -734,7 +737,7 @@ WeeklyUpdate <- R6::R6Class(
 
       weekly_standings_table <- self$make_weekly_table()
 
-      compose_email(
+      self$email_content <- compose_email(
         body = md(
           glue(
             "
@@ -748,7 +751,7 @@ Here is your weekly PWHL Fantasy League Update! This week's email is sponsored b
 
 ## Your Overview
 
-Since {format(self$last_week, '%A, %B %d')} {self$team} had {unique_players} out of 12 players playing across {unique_games} game(s).
+Since {format(self$last_week, '%A, %B %d')}, {self$team} had {unique_players} out of 12 players playing across {unique_games} game(s).
 
 {stringr::str_squish(as_raw_html(fantasy_point_table))}
 
@@ -768,27 +771,42 @@ Your three stars of the week (3 top performing players) are
           )
         ),
         footer = md(
-          "<https://alex-and-noah.github.io/pwhl-fantasy-league/>"
+          "<https://alex-and-noah.github.io/pwhl-fantasy-league/> \nSee a bug in this email? Reply or open an issue on [Github](https://github.com/Alex-and-Noah/pwhl-fantasy-league/issues)."
         )
-      ) |>
-        saveRDS(
-          file = glue::glue(
-            "data/emails/{self$name}.RDS"
-          )
-        )
+      )
 
+      if (self$debug) {
+        self$email_content |>
+          saveRDS(
+            file = glue::glue(
+              "data/emails/{self$name}.RDS"
+            )
+          )
+
+        cli::cli_alert_info("Saved email content for {self$name}")
+      }
+
+      invisible(self)
+    },
+    send_email = function() {
+      self$email_content |>
+        smtp_send(
+          from = "",
+          to = "",
+          subject = "PWHL Fantasy League Weekly Newsletter",
+          credentials = creds_key("pwhl")
+        )
+      cli::cli_alert_info("Sent newsletter to {self$name}")
       invisible(self)
     }
   )
 )
 
+opt_in <- df |> filter(newsletter == "Yes")
 
-# TODO change to local lookup table of team names and addresses
-season_id <- readRDS("data/season_id.RDS")
-
-for (team in readRDS(glue::glue("data/fantasy_teams_season_{season_id}.RDS")) |>
-  names()) {
+for (team in opt_in$team) {
   WeeklyUpdate$new(
-    team
+    team,
+    current_date = as.Date("2026-11-30")
   )
 }
