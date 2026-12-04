@@ -774,7 +774,7 @@ p <- ggplot(
   theme_void() +
   annotate(
     geom = "text", 
-    x = 1.2, 
+    x = 1.12, 
     y = 5 * length(fantasy_teams), 
     label = paste0("Prize pool: $", pool), 
     color = "black", 
