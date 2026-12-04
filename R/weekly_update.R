@@ -52,10 +52,7 @@ WeeklyUpdate <- R6::R6Class(
     weekly_standings_table = NULL,
     email_data = NULL,
     email_content = NULL,
-    debug = NULL,
-    initialize = function(team = NA, current_date = Sys.Date(), debug = FALSE) {
-      self$debug <- debug
-
+    initialize = function(team = NA, current_date = Sys.Date()) {
       self$email_data <- read.csv("data/newsletter.csv")
 
       self$spotlight <- spotlight
@@ -139,7 +136,6 @@ WeeklyUpdate <- R6::R6Class(
       self$get_personalized_stats()
       # self$get_all_data()
       self$make_email()
-      self$send_email()
     },
 
     get_personalized_stats = function() {
@@ -702,7 +698,7 @@ WeeklyUpdate <- R6::R6Class(
         )
     },
 
-    make_email = function(debug = FALSE) {
+    make_email = function() {
       unique_players <- self$game_outcomes |>
         filter(statistic == "Unique Players") |>
         select(value) |>
@@ -775,28 +771,15 @@ Your three stars of the week (3 top performing players) are
         )
       )
 
-      if (self$debug) {
-        self$email_content |>
-          saveRDS(
-            file = glue::glue(
-              "data/emails/{self$name}.RDS"
-            )
-          )
-
-        cli::cli_alert_info("Saved email content for {self$name}")
-      }
-
-      invisible(self)
-    },
-    send_email = function() {
       self$email_content |>
-        smtp_send(
-          from = "",
-          to = "",
-          subject = "PWHL Fantasy League Weekly Newsletter",
-          credentials = creds_key("pwhl")
+        saveRDS(
+          file = glue::glue(
+            "data/emails/{self$name}.RDS"
+          )
         )
-      cli::cli_alert_info("Sent newsletter to {self$name}")
+
+      cli::cli_alert_info("Saved email content for {self$name}")
+
       invisible(self)
     }
   )

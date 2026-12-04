@@ -40,6 +40,9 @@ jobs:
       - name: Run R data script
         run: Rscript R/pull_data.R
 
+      - name: Make email content
+        run: Rscript R/weekly_update.R
+
       - name: Commit data files to isolated branch
         run: |
           git config --global user.name 'github-actions'
