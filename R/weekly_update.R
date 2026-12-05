@@ -9,7 +9,7 @@ library(htmltools)
 library(keyring)
 library(R6)
 
-set.seed(1)
+set.seed(6)
 
 df <- read.csv("data/newsletter.csv")
 
@@ -209,14 +209,9 @@ WeeklyUpdate <- R6::R6Class(
     },
 
     make_weekly_table = function() {
+      # browser()
       self$weekly_standings |>
         arrange(desc(fantasy_points)) |>
-        select(
-          -c(
-            glue("standings_{self$current_date}"),
-            glue("standings_{self$last_week}")
-          )
-        ) |>
         mutate(
           fantasy_points = paste0(
             round(
@@ -229,7 +224,23 @@ WeeklyUpdate <- R6::R6Class(
               2
             ),
             ")"
+          ),
+          `Overall Position` = !!sym(glue("standings_{self$current_date}"))
+        ) |>
+        select(
+          -c(
+            glue("standings_{self$current_date}"),
+            glue("standings_{self$last_week}")
           )
+        ) |>
+        filter(
+          fantasy_team_name == self$team |
+            lag(fantasy_team_name, n = 1) == self$team |
+            lead(fantasy_team_name, n = 1) == self$team |
+            lag(fantasy_team_name, n = 2) == self$team |
+            lead(fantasy_team_name, n = 2) == self$team |
+            lag(fantasy_team_name, n = 3) == self$team |
+            lead(fantasy_team_name, n = 3) == self$team
         ) |>
         gt() |>
         fmt_icon(
@@ -378,7 +389,8 @@ WeeklyUpdate <- R6::R6Class(
             style = css(
               `display` = "flex",
               `justify-content` = "center",
-              `align-items` = "center"
+              `align-items` = "center",
+              `gap` = "12px"
             )
           )
         ) |>
@@ -522,7 +534,7 @@ WeeklyUpdate <- R6::R6Class(
           Headshot = paste0(
             "<img src='",
             Headshot,
-            "' style='width:40px;height:40px;border:1px solid",
+            "' style='width:40px;min-width:40px;height:40px;flex-shrink:0;object-fit:cover;border:1px solid ",
             Colour,
             ";border-radius:50%;'/>"
           ),
@@ -672,7 +684,8 @@ WeeklyUpdate <- R6::R6Class(
             style = css(
               `display` = "flex",
               `justify-content` = "center",
-              `align-items` = "center"
+              `align-items` = "center",
+              `gap` = "12px"
             )
           )
         ) |>
@@ -737,7 +750,7 @@ WeeklyUpdate <- R6::R6Class(
         body = md(
           glue(
             "
-# Hello {self$team},
+# Hello {self$team}/{self$name},
 
 Here is your weekly PWHL Fantasy League Update! This week's email is sponsored by Meadow and Rambouillet. Thank you to our sponsors!
 
@@ -759,7 +772,7 @@ Your three stars of the week (3 top performing players) are
 
 # Overall
 
-{standing_change$expression |> as.character()}
+{standing_change$expression |> as.character()} Note the following table only shows a maximum of 3 rows above and below your position. For the full standings table please see [the website](https://alex-and-noah.github.io/pwhl-fantasy-league/).
 
 {stringr::str_squish(as_raw_html(weekly_standings_table))}
 
@@ -767,7 +780,7 @@ Your three stars of the week (3 top performing players) are
           )
         ),
         footer = md(
-          "<https://alex-and-noah.github.io/pwhl-fantasy-league/> \nSee a bug in this email? Reply or open an issue on [Github](https://github.com/Alex-and-Noah/pwhl-fantasy-league/issues)."
+          "Something look off? Reply to this email, open an issue or a PR on [Github](https://github.com/Alex-and-Noah/pwhl-fantasy-league/issues)."
         )
       )
 
