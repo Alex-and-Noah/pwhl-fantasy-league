@@ -40,7 +40,7 @@ jobs:
       - name: Run R data script
         run: Rscript R/pull_data.R
 
-      - name: Run R weekly update
+      - name: Make email content
         run: Rscript R/weekly_update.R
 
       - name: Commit data files to isolated branch
