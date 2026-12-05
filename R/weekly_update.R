@@ -325,7 +325,14 @@ WeeklyUpdate <- R6::R6Class(
   table tr:nth-child(odd) {
     background-color: #e0dedeff;
   }
-  "
+
+  
+        #team-table .gt_title {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 5px;
+              }"
         )
     },
 
@@ -412,7 +419,13 @@ WeeklyUpdate <- R6::R6Class(
               table tr:nth-child(odd) {
               background-color: #e0dedeff;
               }
-              '
+              
+            #team-table   .gt_title {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 5px;
+              }'
         )
     },
 
@@ -640,18 +653,6 @@ WeeklyUpdate <- R6::R6Class(
             weekly_rank_icon_colour
           )
         ) |>
-        opt_css(
-          css = '
-      table tr:nth-child(odd) {
-      background-color: #e0dedeff;
-      }
-      .gt_col_heading {
-      position: sticky !important;
-      top: 0px !important;
-      z-index: 10 !important;
-      }
-      '
-        ) |>
         cols_width(
           weekly_rank_icon ~ px(40),
           Headshot ~ px(50),
@@ -680,12 +681,6 @@ WeeklyUpdate <- R6::R6Class(
               web_image(
                 self$fantasy_teams[[self$team]]$info$team_image
               )
-            ),
-            style = css(
-              `display` = "flex",
-              `justify-content` = "center",
-              `align-items` = "center",
-              `gap` = "12px"
             )
           )
         ) |>
@@ -707,7 +702,14 @@ WeeklyUpdate <- R6::R6Class(
               table tr:nth-child(odd) {
               background-color: #e0dedeff;
               }
-              '
+              
+             #team-table  .gt_title {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 5px;
+              }
+            '
         )
     },
 
