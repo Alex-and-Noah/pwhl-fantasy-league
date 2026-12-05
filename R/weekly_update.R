@@ -9,13 +9,17 @@ library(htmltools)
 library(keyring)
 library(R6)
 
-set.seed(6)
+set.seed(4)
 
 df <- read.csv("data/newsletter.csv")
 
 spotlight <- df |>
   filter(!is.na(bio)) |>
-  slice_sample(n = 1)
+  tail(1)
+
+# spotlight <- df |>
+#   filter(!is.na(bio)) |>
+#   slice_sample(n = 1)
 
 # Uncomment when done testing
 # df |>
@@ -303,6 +307,7 @@ WeeklyUpdate <- R6::R6Class(
           table.background.color = "#F5F5F5",
           column_labels.background.color = "#2B2D42",
           table.font.size = px(16),
+          heading.align = "center",
           table.border.top.color = "transparent",
           table.border.bottom.color = "transparent",
           table_body.hlines.color = "transparent",
@@ -406,6 +411,7 @@ WeeklyUpdate <- R6::R6Class(
           heading.background.color = self$fantasy_teams[[
             self$team
           ]]$info$team_colour,
+          heading.align = "center",
           table.font.size = px(16),
           table.border.top.color = 'transparent',
           table.border.bottom.color = 'transparent',
@@ -636,6 +642,7 @@ WeeklyUpdate <- R6::R6Class(
           table.background.color = '#F5F5F5',
           column_labels.background.color = '#2B2D42',
           table.font.size = px(16),
+          heading.align = "center",
           table.border.top.color = 'transparent',
           table.border.bottom.color = 'transparent',
           table_body.hlines.color = 'transparent',
@@ -681,6 +688,12 @@ WeeklyUpdate <- R6::R6Class(
               web_image(
                 self$fantasy_teams[[self$team]]$info$team_image
               )
+            ),
+            style = css(
+              `display` = "flex",
+              `justify-content` = "center",
+              `align-items` = "center",
+              `gap` = "12px"
             )
           )
         ) |>
@@ -689,6 +702,7 @@ WeeklyUpdate <- R6::R6Class(
           heading.background.color = self$fantasy_teams[[
             self$team
           ]]$info$team_colour,
+          heading.align = "center",
           table.font.size = px(16),
           table.border.top.color = 'transparent',
           table.border.bottom.color = 'transparent',
@@ -701,13 +715,6 @@ WeeklyUpdate <- R6::R6Class(
           css = '
               table tr:nth-child(odd) {
               background-color: #e0dedeff;
-              }
-              
-             #team-table  .gt_title {
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                gap: 5px;
               }
             '
         )
