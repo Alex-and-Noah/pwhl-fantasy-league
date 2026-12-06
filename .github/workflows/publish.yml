@@ -4,7 +4,7 @@ on:
     branches:
       - main
   schedule:
-    - cron: '23 1 * * *'
+    - cron: '23 5 * * *'
 
 name: Quarto Publish
 
