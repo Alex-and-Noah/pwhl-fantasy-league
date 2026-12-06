@@ -45,6 +45,8 @@ compute_standings <- function(
       fantasy_points
     )
 
+  # browser()
+
   standings_yesterday <- fantasy_teams %>%
     map(`[[`, 1) %>%
     bind_rows() |>
@@ -53,8 +55,14 @@ compute_standings <- function(
       fantasy_points_yesterday = !!sym(
         paste0(
           "fantasy_points_",
-          current_date - days(1)
+          max(
+            current_date - days(1),
+            current_schedule$game_date |> min()
+          )
         )
+      ),
+      fantasy_points_yesterday = case_when(
+        current_date - days(1) < (current_schedule$game_date |> min()) ~ 0
       )
     ) |>
     replace_na(
@@ -186,12 +194,16 @@ compute_standings <- function(
   days_seq <- seq(
     current_schedule$game_date |>
       first(),
-    min(
+    max(
+      min(
+        current_schedule$game_date |>
+          last(),
+        current_date
+      ) -
+        days(1),
       current_schedule$game_date |>
-        last(),
-      current_date
-    ) -
-      days(1),
+        first()
+    ),
     by = "day"
   )
 
