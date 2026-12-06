@@ -15,21 +15,16 @@ df <- read.csv("data/newsletter.csv")
 
 spotlight <- df |>
   filter(!is.na(bio)) |>
-  tail(1)
+  slice_sample(n = 1)
 
-# spotlight <- df |>
-#   filter(!is.na(bio)) |>
-#   slice_sample(n = 1)
-
-# Uncomment when done testing
-# df |>
-#   mutate(
-#     bio = case_when(
-#       team == spotlight$team ~ NA,
-#       .default = bio
-#     )
-#   ) |>
-#   write.csv("data/newsletter.csv", row.names = FALSE)
+df |>
+  mutate(
+    bio = case_when(
+      team == spotlight$team ~ NA,
+      .default = bio
+    )
+  ) |>
+  write.csv("data/newsletter.csv", row.names = FALSE)
 
 WeeklyUpdate <- R6::R6Class(
   classname = "WeeklyUpdate",
