@@ -811,7 +811,6 @@ opt_in <- df |> filter(newsletter == "Yes")
 
 for (team in opt_in$team) {
   WeeklyUpdate$new(
-    team,
-    current_date = as.Date("2026-11-30")
+    team
   )
 }
