@@ -213,7 +213,6 @@ WeeklyUpdate <- R6::R6Class(
     },
 
     make_weekly_table = function() {
-      # browser()
       self$weekly_standings |>
         arrange(desc(fantasy_points)) |>
         mutate(
@@ -519,16 +518,12 @@ WeeklyUpdate <- R6::R6Class(
         ) |>
         mutate(
           role = position,
-          weekly_rank_icon = c(
-            "fas fa-star",
-            "fas fa-star",
-            "fas fa-star"
-          ),
+          weekly_rank_icon = "fas fa-star",
           weekly_rank_icon_colour = c(
             "#c7ad1b",
             "silver",
             "#CD7F32"
-          )
+          )[seq_len(n())]
         ) |>
         rename(
           c(
