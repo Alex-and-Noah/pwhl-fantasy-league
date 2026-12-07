@@ -840,6 +840,9 @@ generate_pwhl_roster_gt_table <- function(
         0.05 * saves +
         2 * wins +
         1 * ot_losses
+    ) |>
+    select(
+      -c(shots, goals_against)
     )
 
   for (fantasy_team_name in names(fantasy_teams)) {
