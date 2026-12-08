@@ -815,3 +815,17 @@ for (team in opt_in$team) {
     current_date = as.Date("2026-11-30")
   )
 }
+
+# create_smtp_creds_file(
+#   file = "gmail_creds",
+#   user = "noah.bolohan@gmail.com",
+#   provider = "gmail"
+# )
+
+# readRDS("D:/git/pwhl-fantasy-league/data/emails/Noah.RDS") |>
+#   smtp_send(
+#     to = "noah.bolohan@gmail.com",
+#     from = "noah.bolohan@gmail.com",
+#     subject = "Testing the `smtp_send()` function",
+#     credentials = creds_file("gmail_creds")
+#   )

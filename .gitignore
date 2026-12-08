@@ -66,3 +66,5 @@ static/data/*
 /site_libs/
 
 /.vscode/
+
+**/gmail_creds
