@@ -77,6 +77,12 @@ compute_fantasy_roster_points_overall <- function(
           name
         ) |>
         summarise(
+          goals = sum(goals),
+          assists = sum(assists),
+          shots = sum(shots),
+          shots_blocked_by_player = sum(blocked_shots),
+          wins = sum(win),
+          ot_losses = sum(ot_loss),
           fantasy_points = sum(
             fantasy_points
           )
@@ -157,6 +163,11 @@ compute_fantasy_roster_points_overall <- function(
           name
         ) |>
         summarise(
+          shots = sum(shots_against),
+          goals_against = sum(goals_against),
+          shutouts = sum(shutout),
+          wins = sum(win),
+          ot_losses = sum(ot_loss),
           fantasy_points = sum(
             fantasy_points
           )
