@@ -88,6 +88,30 @@ compute_fantasy_roster_points_overall <- function(
           )
         )
 
+      if (
+        length(setdiff(
+          fantasy_team_roster$skaters$name,
+          fantasy_points_per_skater$name
+        )) ==
+          1
+      ) {
+        fantasy_points_per_skater <- fantasy_points_per_skater |>
+          pivot_longer(cols = -name, names_to = "variable") |>
+          pivot_wider(names_from = name, values_from = value) |>
+          mutate(
+            "{setdiff(
+            fantasy_team_roster$skaters$name,
+            fantasy_points_per_skater$name
+          )}" := 0
+          ) |>
+          pivot_longer(
+            cols = -variable,
+            names_to = "name",
+            values_to = "value"
+          ) |>
+          pivot_wider(names_from = variable, values_from = value)
+      }
+
       fantasy_team_roster$skaters <- fantasy_team_roster$skaters |>
         rows_update(
           fantasy_points_per_skater,
@@ -172,6 +196,30 @@ compute_fantasy_roster_points_overall <- function(
             fantasy_points
           )
         )
+
+      if (
+        length(setdiff(
+          fantasy_team_roster$goalies$name,
+          fantasy_points_per_goalie$name
+        )) ==
+          1
+      ) {
+        fantasy_points_per_goalie <- fantasy_points_per_goalie |>
+          pivot_longer(cols = -name, names_to = "variable") |>
+          pivot_wider(names_from = name, values_from = value) |>
+          mutate(
+            "{setdiff(
+            fantasy_team_roster$goalies$name,
+            fantasy_points_per_goalie$name
+          )}" := 0
+          ) |>
+          pivot_longer(
+            cols = -variable,
+            names_to = "name",
+            values_to = "value"
+          ) |>
+          pivot_wider(names_from = variable, values_from = value)
+      }
 
       fantasy_team_roster$goalies <- fantasy_team_roster$goalies |>
         rows_update(
