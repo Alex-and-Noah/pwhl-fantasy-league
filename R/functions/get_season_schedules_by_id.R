@@ -48,7 +48,13 @@ get_season_schedules_by_id <- function() {
             season_id_var
           )
         ]][["schedule"]] <- pwhl_schedule(
-          season_id = season_id_var
+          season_id = season_id_var,
+          season = season_schedules_by_id[[
+            as.character(
+              season_id_var
+            )
+          ]][["info"]] |>
+            pull(season_year)
         )
       },
       error = function(e) {
@@ -304,19 +310,23 @@ pwhl_schedule <- function(
 
       schedule_data <- schedule_data %>%
         dplyr::mutate(
+          num_home_score = suppressWarnings(as.numeric(home_score)),
+          num_away_score = suppressWarnings(as.numeric(away_score)),
           winner = dplyr::case_when(
-            .data$home_score == '' | .data$away_score == "-" ~ '-',
-            .data$home_score > .data$away_score ~ .data$home_team,
-            .data$away_score > .data$home_score ~ .data$away_team,
-            .data$home_score == .data$away_score & .data$home_score != "-" ~
+            home_score == '' | away_score == "-" ~ '-',
+            is.na(num_home_score) ~ "-",
+            num_home_score > num_away_score ~ home_team,
+            num_away_score > num_home_score ~ away_team,
+            home_score == away_score & home_score != "-" ~
               "Tie",
             TRUE ~ NA_character_
           ),
           winner_id = dplyr::case_when(
-            .data$home_score == '' | .data$away_score == "-" ~ '-',
-            .data$home_score > .data$away_score ~ .data$home_team_id,
-            .data$away_score > .data$home_score ~ .data$away_team_id,
-            .data$home_score == .data$away_score & .data$home_score != "-" ~
+            home_score == '' | away_score == "-" ~ '-',
+            is.na(num_home_score) ~ "-",
+            num_home_score > num_away_score ~ home_team_id,
+            num_away_score > num_home_score ~ away_team_id,
+            home_score == away_score & home_score != "-" ~
               "Tie",
             TRUE ~ NA_character_
           ),

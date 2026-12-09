@@ -40,7 +40,8 @@ get_fantasy_teams <- function(
       closest(
         trade_date >= game_date
       )
-    )
+    ),
+    multiple = "last"
   ) |>
     filter(
       !is.na(

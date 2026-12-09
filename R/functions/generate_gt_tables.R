@@ -793,7 +793,10 @@ generate_pwhl_roster_gt_table <- function(
     skaters <- skaters |>
       mutate(
         {{ fantasy_team_name }} := if_else(
-          name %in% fantasy_teams[[fantasy_team_name]]$roster$skaters$name,
+          name %in%
+            fantasy_teams[[fantasy_team_name]]$roster$skaters$name &
+            (is.na(fantasy_teams[[fantasy_team_name]]$info$old_player) |
+              name != fantasy_teams[[fantasy_team_name]]$info$old_player),
           fantasy_teams[[fantasy_team_name]]$info$team_image,
           ""
         )
@@ -849,7 +852,10 @@ generate_pwhl_roster_gt_table <- function(
     goalies <- goalies |>
       mutate(
         {{ fantasy_team_name }} := if_else(
-          name %in% fantasy_teams[[fantasy_team_name]]$roster$goalies$name,
+          name %in%
+            fantasy_teams[[fantasy_team_name]]$roster$goalies$name &
+            (is.na(fantasy_teams[[fantasy_team_name]]$info$old_player) |
+              name != fantasy_teams[[fantasy_team_name]]$info$old_player),
           fantasy_teams[[fantasy_team_name]]$info$team_image,
           ""
         )
