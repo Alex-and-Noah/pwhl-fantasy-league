@@ -60,7 +60,9 @@ compute_standings <- function(
         )
       ),
       fantasy_points_yesterday = case_when(
-        current_date - days(1) < (current_schedule$game_date |> min()) ~ 0
+        current_date - days(1) < (current_schedule$game_date |> min()) &
+          fantasy_points_yesterday ~ 0,
+        .default = fantasy_points_yesterday
       )
     ) |>
     replace_na(
@@ -94,7 +96,9 @@ compute_standings <- function(
         )
       ),
       fantasy_points_one_week_ago = case_when(
-        current_date - days(8) < (current_schedule$game_date |> min()) ~ 0
+        current_date - days(8) < (current_schedule$game_date |> min()) &
+          fantasy_points_one_week_ago ~ 0,
+        .default = fantasy_points_one_week_ago
       )
     ) |>
     arrange(
