@@ -45,8 +45,6 @@ compute_standings <- function(
       fantasy_points
     )
 
-  # browser()
-
   standings_yesterday <- fantasy_teams %>%
     map(`[[`, 1) %>%
     bind_rows() |>
