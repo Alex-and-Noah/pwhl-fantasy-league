@@ -15,7 +15,7 @@ jobs:
       contents: write
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install system dependencies
         run: |
@@ -47,7 +47,7 @@ jobs:
         run: Rscript R/pull_data.R --no-save
 
       - name: Save Generated Files
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: R-generated-data
           path: ./*.RDS
