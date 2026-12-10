@@ -50,7 +50,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: R-generated-data
-          path: ./*.RDS
+          path: ./data
 
       - name: Render and Publish
         uses: quarto-dev/quarto-actions/publish@v2
