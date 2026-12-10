@@ -35,7 +35,7 @@ jobs:
           r-version: '4.5.0'
 
       - name: Cache R packages
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         with:
           path: ~/.cache/R/renv
           key: ${{ runner.os }}-renv-${{ hashFiles('**/renv.lock') }}
