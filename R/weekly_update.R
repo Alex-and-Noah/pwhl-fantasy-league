@@ -6,16 +6,14 @@ library(purrr)
 library(gt)
 library(gtExtras)
 library(htmltools)
-library(keyring)
 library(R6)
 
-set.seed(4)
-
-df <- read.csv("data/newsletter.csv")
+df <- read.csv("static/newsletter.csv")
 
 spotlight <- df |>
+  mutate(date = as.Date(date) - Sys.Date()) |>
   filter(!is.na(bio)) |>
-  slice_sample(n = 1)
+  slice_min(date)
 
 df |>
   mutate(
@@ -24,7 +22,7 @@ df |>
       .default = bio
     )
   ) |>
-  write.csv("data/newsletter.csv", row.names = FALSE)
+  write.csv("static/newsletter.csv", row.names = FALSE)
 
 WeeklyUpdate <- R6::R6Class(
   classname = "WeeklyUpdate",
@@ -42,6 +40,7 @@ WeeklyUpdate <- R6::R6Class(
     current_date = NULL,
     last_week = NULL,
     fantasy_teams = NULL,
+    trade_alert = NULL,
     team_info = NULL,
     this_weeks_skaters = NULL,
     this_weeks_goalies = NULL,
@@ -52,7 +51,7 @@ WeeklyUpdate <- R6::R6Class(
     email_data = NULL,
     email_content = NULL,
     initialize = function(team = NA, current_date = Sys.Date()) {
-      self$email_data <- read.csv("data/newsletter.csv")
+      self$email_data <- read.csv("static/newsletter.csv")
 
       self$spotlight <- spotlight
 
@@ -133,6 +132,29 @@ WeeklyUpdate <- R6::R6Class(
       self$team <- team
       self$name <- self$fantasy_teams[[self$team]]$info$participant_name
       self$get_personalized_stats()
+
+      self$trade_alert <- trades_df <- self$fantasy_teams |>
+        map(
+          `[[`,
+          1
+        ) |>
+        bind_rows() |>
+        mutate(
+          team_name = names(
+            self$fantasy_teams
+          )
+        ) |>
+        filter(
+          !is.na(trade_date),
+          as.Date(self$current_date) > trade_date,
+          as.Date(self$current_date) > trade_date
+        ) |>
+        mutate(
+          expression = glue::glue(
+            "{team_name} trade {old_player} for {new_player}!"
+          )
+        )
+
       # self$get_all_data()
       self$make_email()
     },
@@ -753,9 +775,25 @@ WeeklyUpdate <- R6::R6Class(
 
 Here is your weekly PWHL Fantasy League Update! This week's email is sponsored by Meadow and Rambouillet. Thank you to our sponsors!
 
+## Temporary hard coded announcement :-)
+
+Fun fact! Toronto's evil 10 goal game actually broke some of our code! We think we fixed it all but please let us know if you see anything odd.
+
 ## This Week's Spotlight: {self$spotlight$team}
 
 {self$spotlight$bio}
+
+{if(nrow(self$trade_alert) >0) {
+
+paste0('## Trade Alert!\n\n',
+self$trade_alert |> 
+  glue_data(
+    '- {expression}'
+  ) |> 
+  glue_collapse(sep = '\n')
+
+      )
+    }}
 
 ## Your Overview
 
