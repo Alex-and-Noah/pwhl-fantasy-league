@@ -3,7 +3,7 @@ name: Say Hello World
 on:
   workflow_dispatch:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '27 18 * * *'
 
 jobs:
   say-hello:
