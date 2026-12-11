@@ -20,7 +20,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt install libcurl4-openssl-dev libnode-dev libx11-dev pandoc libfontconfig1-dev libfreetype6-dev gsfonts libcairo2-dev libmagick++-dev cmake libsecret-1-dev
+          sudo apt install -y libcurl4-openssl-dev libnode-dev libx11-dev pandoc libfontconfig1-dev libfreetype6-dev gsfonts libcairo2-dev libmagick++-dev cmake libsecret-1-dev
 
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
@@ -30,13 +30,6 @@ jobs:
         with:
           r-version: '4.5.0'
 
-      - name: Cache R packages
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/R/renv
-          key: ${{ runner.os }}-renv-${{ hashFiles('**/renv.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-renv-
 
       - name: Install R Dependencies
         uses: r-lib/actions/setup-renv@v2
@@ -58,18 +51,3 @@ jobs:
           target: gh-pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      # - name: Commit rds files
-      #   run: |
-      #     git config --global user.name 'github-actions'
-      #     git config --global user.email 'github-actions@github.com'
-      #     git add -f data/current_date.RDS
-      #     git add -f data/current_schedule.RDS
-      #     git add -f data/fantasy_teams.RDS
-      #     git add -f data/next_game_day.RDS
-      #     git add -f data/player_boxes_per_game.RDS
-      #     git add -f data/standings.RDS
-      #     git add -f data/team_info.RDS
-      #     git add -f data/team_stats.RDS
-      #     git commit -m "Update rds files" || echo "No changes to commit"
-      #     git push
