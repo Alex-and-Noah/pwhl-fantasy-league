@@ -8,6 +8,10 @@ library(gtExtras)
 library(htmltools)
 library(R6)
 
+if (!dir.exists("data/emails")) {
+  dir.create("data/emails")
+}
+
 df <- read.csv("static/newsletter.csv")
 
 spotlight <- df |>
