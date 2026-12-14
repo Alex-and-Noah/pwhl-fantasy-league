@@ -199,17 +199,9 @@ data <- standings |>
     )
   ) |>
   mutate(
-    fantasy_points = paste0(
-      round(
-        fantasy_points,
-        2
-      ),
-      " (+",
-      round(
-        fantasy_points_change_since_yesterday,
-        2
-      ),
-      ")"
+    fantasy_points = round(
+      fantasy_points,
+      2
     ),
     fantasy_points_earned_yesterday = paste0(
       "+",
@@ -291,8 +283,8 @@ data |>
     team_image = "",
     fantasy_team_name = "Team Name",
     position_change_since_yesterday = "",
-    fantasy_points = "Pts. Today",
-    fantasy_points_earned_yesterday = "Pts. Yest."
+    fantasy_points = "Today",
+    fantasy_points_earned_yesterday = "Yest."
   ) |>
   cols_align(
     columns = everything(),
