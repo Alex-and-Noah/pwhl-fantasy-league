@@ -211,6 +211,13 @@ data <- standings |>
       ),
       ")"
     ),
+    fantasy_points_earned_yesterday = paste0(
+      "+",
+      round(
+        fantasy_points_earned_yesterday,
+          2
+        )
+    ),
     position_change_since_yesterday = case_when(
       position_change_since_yesterday == "-1" ~ "arrow-down",
       position_change_since_yesterday == "0" ~ NA,
@@ -223,7 +230,8 @@ data <- standings |>
     fantasy_team_name,
     fantasy_points,
     position_change_since_yesterday,
-    fantasy_points_change_since_yesterday
+    fantasy_points_change_since_yesterday,
+    fantasy_points_earned_yesterday
   ) |>
   mutate(
     team_image = paste0(
@@ -271,7 +279,8 @@ data |>
     columns = c(
       fantasy_team_name,
       position_change_since_yesterday,
-      fantasy_points
+      fantasy_points,
+      fantasy_points_earned_yesterday
     ),
     after = team_image
   ) |>
@@ -282,7 +291,8 @@ data |>
     team_image = "",
     fantasy_team_name = "Team Name",
     position_change_since_yesterday = "",
-    fantasy_points = "Points"
+    fantasy_points = "Pts. Today",
+    fantasy_points_earned_yesterday = "Pts. Yest."
   ) |>
   cols_align(
     columns = everything(),

@@ -63,7 +63,25 @@ compute_standings <- function(
         current_date - days(1) < (current_schedule$game_date |> min()) &
           fantasy_points_yesterday ~ 0,
         .default = fantasy_points_yesterday
-      )
+      ),
+      fantasy_points_earned_yesterday = !!sym(
+        paste0(
+          "fantasy_points_",
+          max(
+            current_date - days(1),
+            current_schedule$game_date |> min()
+          )
+        )
+      ) -
+        !!sym(
+          paste0(
+            "fantasy_points_",
+            max(
+              current_date - days(2),
+              current_schedule$game_date |> min()
+            )
+          )
+        )
     ) |>
     replace_na(
       list(
@@ -78,7 +96,8 @@ compute_standings <- function(
       team_colour,
       team_image,
       fantasy_team_name,
-      fantasy_points_yesterday
+      fantasy_points_yesterday,
+      fantasy_points_earned_yesterday
     )
 
   standings_one_week_ago <- fantasy_teams %>%
@@ -99,7 +118,25 @@ compute_standings <- function(
         current_date - days(8) < (current_schedule$game_date |> min()) &
           fantasy_points_one_week_ago ~ 0,
         .default = fantasy_points_one_week_ago
-      )
+      ),
+      fantasy_points_earned_last_week = !!sym(
+        paste0(
+          "fantasy_points_",
+          max(
+            current_date - days(1),
+            current_schedule$game_date |> min()
+          )
+        )
+      ) -
+        !!sym(
+          paste0(
+            "fantasy_points_",
+            max(
+              current_date - days(8),
+              current_schedule$game_date |> min()
+            )
+          )
+        )
     ) |>
     arrange(
       -fantasy_points_one_week_ago,
@@ -109,7 +146,8 @@ compute_standings <- function(
       team_colour,
       team_image,
       fantasy_team_name,
-      fantasy_points_one_week_ago
+      fantasy_points_one_week_ago,
+      fantasy_points_earned_last_week
     )
 
   standings <- standings |>
@@ -149,10 +187,10 @@ compute_standings <- function(
       fantasy_points_change_since_last_week = fantasy_points -
         fantasy_points_one_week_ago
     ) |>
-    select(
-      -fantasy_points_yesterday,
-      -fantasy_points_one_week_ago,
-    ) |>
+    # select(
+    #   -fantasy_points_yesterday,
+    #   -fantasy_points_one_week_ago,
+    # ) |>
     arrange(
       -fantasy_points
     )
