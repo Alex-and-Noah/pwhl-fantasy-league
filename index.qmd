@@ -204,11 +204,12 @@ data <- standings |>
       2
     ),
     fantasy_points_earned_yesterday = paste0(
-      "+",
+      "(+",
       round(
         fantasy_points_earned_yesterday,
           2
-        )
+        ),
+      ")"
     ),
     position_change_since_yesterday = case_when(
       position_change_since_yesterday == "-1" ~ "arrow-down",
