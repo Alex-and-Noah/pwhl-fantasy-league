@@ -1840,7 +1840,7 @@ generate_fantasy_participation_for_game_gt_table <- function(
   game,
   fantasy_team
 ) {
-  fantasy_roster_away <- bind_rows(
+  fantasy_roster <- bind_rows(
     fantasy_team$roster$skaters |>
       select(
         position,
@@ -1862,188 +1862,267 @@ generate_fantasy_participation_for_game_gt_table <- function(
         fantasy_points
       )
   ) |>
-    filter(
-      team_code == game$away_team_code
-    ) |>
     merge(
       team_info
     ) |>
-    rename(
-      away_position = position,
-      away_name = name,
-      away_tp_jersey_number = tp_jersey_number,
-      away_player_headshot = player_headshot,
-      away_fantasy_points = fantasy_points,
-      away_colour = colours_1
-    ) |>
     mutate(
-      away_player_headshot = paste0(
+      player_headshot = paste0(
         "<img src='",
-        away_player_headshot,
+        player_headshot,
         "' style='width:40px;height:40px;border:1px solid",
-        away_colour,
+        colours_1,
         ";border-radius:50%;'/>"
       ),
-      away_tp_jersey_number = as.character(away_tp_jersey_number),
-      away_player_headshot = as.character(away_player_headshot),
-      away_name = as.character(away_name),
-      away_position = as.character(away_position),
-      away_fantasy_points = as.numeric(away_fantasy_points)
+      team_code = as.character(team_code),
+      team_logo = as.character(team_logo),
+      tp_jersey_number = as.character(tp_jersey_number),
+      player_headshot = as.character(player_headshot),
+      name = as.character(name),
+      position = as.character(position),
+      fantasy_points = as.numeric(fantasy_points)
     ) |>
     select(
-      away_tp_jersey_number,
-      away_player_headshot,
-      away_name,
-      away_position,
-      away_fantasy_points
+      team_code,
+      team_logo,
+      tp_jersey_number,
+      player_headshot,
+      name,
+      position,
+      fantasy_points
     )
 
-  fantasy_roster_home <- bind_rows(
-    fantasy_team$roster$skaters |>
-      select(
-        position,
-        name,
-        tp_jersey_number,
-        player_headshot,
-        team_id,
-        team_code,
-        fantasy_points
+  fantasy_roster_with_visiting_status <- bind_rows(
+    fantasy_roster |>
+      filter(
+        team_code == game$away_team_code
+      ) |>
+      mutate(
+        visiting_status = "away"
       ),
-    fantasy_team$roster$goalies |>
-      select(
-        position,
-        name,
-        tp_jersey_number,
-        player_headshot,
-        team_id,
-        team_code,
-        fantasy_points
+    fantasy_roster |>
+      filter(
+        team_code == game$home_team_code
+      ) |>
+      mutate(
+        visiting_status = "home"
       )
-  ) |>
-    filter(
-      team_code == game$home_team_code
-    ) |>
-    merge(
-      team_info
-    ) |>
-    rename(
-      home_position = position,
-      home_name = name,
-      home_tp_jersey_number = tp_jersey_number,
-      home_player_headshot = player_headshot,
-      home_fantasy_points = fantasy_points,
-      home_colour = colours_1
-    ) |>
-    mutate(
-      home_player_headshot = paste0(
-        "<img src='",
-        home_player_headshot,
-        "' style='width:40px;height:40px;border:1px solid",
-        home_colour,
-        ";border-radius:50%;'/>"
-      ),
-      home_tp_jersey_number = as.character(home_tp_jersey_number),
-      home_player_headshot = as.character(home_player_headshot),
-      home_name = as.character(home_name),
-      home_position = as.character(home_position),
-      home_fantasy_points = as.numeric(home_fantasy_points)
-    ) |>
-    select(
-      home_tp_jersey_number,
-      home_player_headshot,
-      home_name,
-      home_position,
-      home_fantasy_points
-    )
+  )
+  # rename(
+  #   away_score = away_tp_jersey_number,
+  #   away_division = away_player_headshot,
+  #   away_team_id = away_name,
+  #   away_team_logo = away_fantasy_points,
+  #   away_team_code = away_position,
+  #   home_team_logo = home_tp_jersey_number,
+  #   home_team_code = home_player_headshot,
+  #   home_team_id = home_name,
+  #   home_division = home_position,
+  #   home_score = home_fantasy_points
+  # ) |>
+  # select(
+  #   away_score,
+  #   away_division,
+  #   away_team_id,
+  #   away_team_code,
+  #   away_team_logo,
+  #   game_status,
+  #   home_team_logo,
+  #   home_team_code,
+  #   home_team_id,
+  #   home_division,
+  #   home_score
+  # )
 
-  data <- full_join(
-    rowid_to_column(fantasy_roster_away, "row_id"),
-    rowid_to_column(fantasy_roster_home, "row_id"),
-    by = "row_id"
-  ) |>
-    select(-row_id) |>
+  matchup_summary <- game |>
     mutate(
-      away_fantasy_points = if_else(
-        is.na(away_fantasy_points),
-        "",
-        as.character(
-          round(
-            away_fantasy_points,
-            2
+      away_matchup_history = current_schedule |>
+        filter(
+          (home_team_id %in%
+            c(
+              game$away_team_id,
+              game$home_team_id
+            )) &
+            (away_team_id %in%
+              c(
+                game$away_team_id,
+                game$home_team_id
+              ))
+        ) |>
+        summarise(
+          W = sum(
+            (winner_id == away_team_id) & (game_status == "Final"),
+            na.rm = TRUE
+          ),
+          OTW = sum(
+            (winner_id == away_team_id) & (game_status != "Final"),
+            na.rm = TRUE
+          ),
+          OTL = sum(
+            (winner_id == home_team_id) & (game_status != "Final"),
+            na.rm = TRUE
+          ),
+          L = sum(
+            (winner_id == home_team_id) & (game_status == "Final"),
+            na.rm = TRUE
           )
-        )
+        ) |>
+        unite(
+          away_matchup_history,
+          W:L,
+          sep = "-",
+          remove = TRUE
+        ),
+      away_matchup_history = paste0(
+        "(",
+        away_matchup_history,
+        ")"
       ),
-      home_fantasy_points = if_else(
-        is.na(home_fantasy_points),
-        "",
-        as.character(
-          round(
-            home_fantasy_points,
-            2
+      home_matchup_history = current_schedule |>
+        filter(
+          (home_team_id %in%
+            c(
+              game$away_team_id,
+              game$home_team_id
+            )) &
+            (away_team_id %in%
+              c(
+                game$away_team_id,
+                game$home_team_id
+              ))
+        ) |>
+        summarise(
+          W = sum(
+            (winner_id == home_team_id) & (game_status == "Final"),
+            na.rm = TRUE
+          ),
+          OTW = sum(
+            (winner_id == home_team_id) & (game_status != "Final"),
+            na.rm = TRUE
+          ),
+          OTL = sum(
+            (winner_id == away_team_id) & (game_status != "Final"),
+            na.rm = TRUE
+          ),
+          L = sum(
+            (winner_id == away_team_id) & (game_status == "Final"),
+            na.rm = TRUE
           )
-        )
+        ) |>
+        unite(
+          home_matchup_history,
+          W:L,
+          sep = "-",
+          remove = TRUE
+        ),
+      home_matchup_history = paste0(
+        "(",
+        home_matchup_history,
+        ")"
       )
     ) |>
-    mutate(
-      across(everything(), ~ replace_na(.x, "")),
-      game_status = ""
-    ) |>
-    rename(
-      away_score = away_tp_jersey_number,
-      away_division = away_player_headshot,
-      away_team_id = away_name,
-      away_team_logo = away_fantasy_points,
-      away_team_code = away_position,
-      home_team_logo = home_tp_jersey_number,
-      home_team_code = home_player_headshot,
-      home_team_id = home_name,
-      home_division = home_position,
-      home_score = home_fantasy_points
-    ) |>
     select(
-      away_score,
-      away_division,
-      away_team_id,
       away_team_code,
       away_team_logo,
+      away_matchup_history,
       game_status,
+      home_matchup_history,
       home_team_logo,
-      home_team_code,
-      home_team_id,
-      home_division,
-      home_score
+      home_team_code
     )
 
-  game_with_rosters <- bind_rows(
-    game |>
-      mutate(
-        across(
-          c(
-            away_team_id,
-            away_division,
-            away_score,
-            home_team_id,
-            home_division,
-            home_score
-          ),
-          \(x) x <- ""
-        )
-      ),
-    tibble(
-      away_score = "",
-      away_division = "",
-      away_team_id = "Name",
-      away_team_code = "Pos",
-      away_team_logo = "FPTD",
+  # game_with_rosters <- bind_rows(
+  #   game |>
+  #     mutate(
+  #       across(
+  #         c(
+  #           away_team_id,
+  #           away_division,
+  #           away_score,
+  #           home_team_id,
+  #           home_division,
+  #           home_score
+  #         ),
+  #         \(x) x <- ""
+  #       )
+  #     ),
+  #   tibble(
+  #     away_score = "",
+  #     away_division = "",
+  #     away_team_id = "Name",
+  #     away_team_code = "Pos",
+  #     away_team_logo = "FPTD",
+  #     game_status = "",
+  #     home_team_logo = "",
+  #     home_team_code = "",
+  #     home_team_id = "Name",
+  #     home_division = "Pos",
+  #     home_score = "FPTD"
+  #   ),
+  #   data
+  # )
+
+  matchup_summary |>
+    gt() |>
+    fmt_markdown(
+      columns = c(
+        away_team_logo,
+        home_team_logo
+      )
+    ) |>
+    cols_align(
+      align = "center",
+      columns = everything()
+    ) |>
+    tab_options(
+      table.background.color = '#F5F5F5',
+      column_labels.background.color = '#2B2D42',
+      table.font.size = px(16),
+      table.border.top.color = 'transparent',
+      table.border.bottom.color = 'transparent',
+      table_body.hlines.color = 'transparent',
+      table_body.border.bottom.color = 'transparent',
+      column_labels.border.bottom.color = 'transparent',
+      column_labels.border.top.color = 'transparent'
+    ) |>
+    cols_width(
+      away_team_code ~ pct(10),
+      away_team_logo ~ pct(10),
+      away_matchup_history ~ pct(20),
+      game_status ~ pct(20),
+      home_matchup_history ~ pct(20),
+      home_team_logo ~ pct(10),
+      home_team_code ~ pct(10)
+    ) |>
+    cols_label(
+      away_team_code = "",
+      away_team_logo = "Away",
+      away_matchup_history = "",
       game_status = "",
-      home_team_logo = "",
-      home_team_code = "",
-      home_team_id = "Name",
-      home_division = "Pos",
-      home_score = "FPTD"
-    ),
-    data
-  )
+      home_matchup_history = "",
+      home_team_logo = "Home",
+      home_team_code = ""
+    ) |>
+    opt_css(
+      css = '
+        table tr:nth-child(odd) {
+        background-color: #e0dedeff;
+        }
+        .gt_col_heading {
+        position: sticky !important;
+        top: 0px !important;
+        z-index: 10 !important;
+        }
+        '
+    )
+
+  fantasy_roster_with_visiting_status |>
+    gt() |>
+    fmt_markdown(
+      columns = player_headshot
+    ) |>
+    fmt_image(
+      columns = team_logo
+    )
 
   game_with_rosters |>
     gt() |>
