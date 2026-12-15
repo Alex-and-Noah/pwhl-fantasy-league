@@ -1891,47 +1891,37 @@ generate_fantasy_participation_for_game_gt_table <- function(
       fantasy_points
     )
 
-  fantasy_roster_with_visiting_status <- bind_rows(
-    fantasy_roster |>
-      filter(
-        team_code == game$away_team_code
-      ) |>
-      mutate(
-        visiting_status = "away"
-      ),
-    fantasy_roster |>
-      filter(
-        team_code == game$home_team_code
-      ) |>
-      mutate(
-        visiting_status = "home"
+  fantasy_roster_away <- fantasy_roster |>
+    filter(
+      team_code == game$away_team_code
+    ) |>
+    mutate(
+      team_logo = ifelse(
+        row_number() == 1,
+        team_logo,
+        NA
       )
-  )
-  # rename(
-  #   away_score = away_tp_jersey_number,
-  #   away_division = away_player_headshot,
-  #   away_team_id = away_name,
-  #   away_team_logo = away_fantasy_points,
-  #   away_team_code = away_position,
-  #   home_team_logo = home_tp_jersey_number,
-  #   home_team_code = home_player_headshot,
-  #   home_team_id = home_name,
-  #   home_division = home_position,
-  #   home_score = home_fantasy_points
-  # ) |>
-  # select(
-  #   away_score,
-  #   away_division,
-  #   away_team_id,
-  #   away_team_code,
-  #   away_team_logo,
-  #   game_status,
-  #   home_team_logo,
-  #   home_team_code,
-  #   home_team_id,
-  #   home_division,
-  #   home_score
-  # )
+    )
+
+  fantasy_roster_home <- fantasy_roster |>
+    filter(
+      team_code == game$home_team_code
+    ) |>
+    mutate(
+      team_logo = ifelse(
+        row_number() == 1,
+        team_logo,
+        NA
+      )
+    )
+
+  fantasy_roster_with_visiting_status <- bind_rows(
+    fantasy_roster_away,
+    fantasy_roster_home
+  ) |>
+    select(
+      -team_code
+    )
 
   matchup_summary <- game |>
     mutate(
@@ -2030,38 +2020,7 @@ generate_fantasy_participation_for_game_gt_table <- function(
       home_team_code
     )
 
-  # game_with_rosters <- bind_rows(
-  #   game |>
-  #     mutate(
-  #       across(
-  #         c(
-  #           away_team_id,
-  #           away_division,
-  #           away_score,
-  #           home_team_id,
-  #           home_division,
-  #           home_score
-  #         ),
-  #         \(x) x <- ""
-  #       )
-  #     ),
-  #   tibble(
-  #     away_score = "",
-  #     away_division = "",
-  #     away_team_id = "Name",
-  #     away_team_code = "Pos",
-  #     away_team_logo = "FPTD",
-  #     game_status = "",
-  #     home_team_logo = "",
-  #     home_team_code = "",
-  #     home_team_id = "Name",
-  #     home_division = "Pos",
-  #     home_score = "FPTD"
-  #   ),
-  #   data
-  # )
-
-  matchup_summary |>
+  matchup_summary_gt <- matchup_summary |>
     gt() |>
     fmt_markdown(
       columns = c(
@@ -2115,45 +2074,26 @@ generate_fantasy_participation_for_game_gt_table <- function(
         '
     )
 
-  fantasy_roster_with_visiting_status |>
+  fantasy_roster_with_visiting_status_gt <- fantasy_roster_with_visiting_status |>
     gt() |>
     fmt_markdown(
       columns = player_headshot
     ) |>
     fmt_image(
-      columns = team_logo
-    )
-
-  game_with_rosters |>
-    gt() |>
-    fmt_markdown(
-      columns = c(
-        away_division,
-        away_team_logo,
-        home_team_logo,
-        home_team_code
-      )
+      columns = team_logo,
+      rows = !is.na(team_logo)
+    ) |>
+    sub_missing(
+      columns = team_logo,
+      missing_text = ""
     ) |>
     cols_align(
       align = "center",
-      columns = c(
-        away_team_logo,
-        away_team_code,
-        away_division,
-        away_score,
-        game_status,
-        home_team_logo,
-        home_team_code,
-        home_division,
-        home_score
-      )
+      columns = -name
     ) |>
     cols_align(
       align = "left",
-      columns = c(
-        away_team_id,
-        home_team_id
-      )
+      columns = name
     ) |>
     tab_options(
       table.background.color = '#F5F5F5',
@@ -2167,31 +2107,21 @@ generate_fantasy_participation_for_game_gt_table <- function(
       column_labels.border.top.color = 'transparent'
     ) |>
     cols_width(
-      away_division ~ px(50),
-      away_team_id ~ px(160),
-      away_team_logo ~ px(50),
-      game_status ~ px(80),
-      home_team_logo ~ px(50),
-      home_team_code ~ px(50),
-      home_team_id ~ px(160),
+      c(
+        team_logo,
+        player_headshot,
+        fantasy_points
+      ) ~ px(50),
+      name ~ px(160),
       everything() ~ px(40)
     ) |>
     cols_label(
-      away_team_logo = "Away",
-      away_team_code = "",
-      away_team_id = "",
-      away_division = "",
-      game_status = "",
-      away_score = "",
-      home_team_logo = "Home",
-      home_team_code = "",
-      home_team_id = "",
-      home_division = "",
-      home_score = ""
-    ) |>
-    tab_style(
-      style = cell_text(weight = "bold"),
-      locations = cells_body(rows = 2) # Use c(2, 4) for multiple rows
+      team_logo = "Team",
+      tp_jersey_number = "#",
+      player_headshot = "",
+      name = "Name",
+      position = "Pos.",
+      fantasy_points = "FPTD"
     ) |>
     tab_style(
       style = cell_borders(
@@ -2200,7 +2130,16 @@ generate_fantasy_participation_for_game_gt_table <- function(
         weight = px(1.5),
         style = "solid" # "solid", "dashed", "dotted", "double", or "hidden"
       ),
-      locations = cells_body(rows = 2)
+      locations = cells_body(rows = nrow(fantasy_roster_away) + 1)
+    ) |>
+    tab_style(
+      style = cell_borders(
+        sides = c("right"), # "left", "right", "top", "bottom", or "all"
+        color = "navy",
+        weight = px(1.5),
+        style = "solid" # "solid", "dashed", "dotted", "double", or "hidden"
+      ),
+      locations = cells_body(columns = 1)
     ) |>
     opt_css(
       css = '
@@ -2214,4 +2153,11 @@ generate_fantasy_participation_for_game_gt_table <- function(
         }
         '
     )
+
+  return(
+    gt_group(
+      matchup_summary_gt,
+      fantasy_roster_with_visiting_status_gt
+    )
+  )
 }
