@@ -1896,12 +1896,10 @@ generate_fantasy_participation_for_game_gt_table <- function(
       team_code == game$away_team_code
     ) |>
     mutate(
-      team_logo = as.character(
-        ifelse(
+      team_logo = ifelse(
         row_number() == 1,
         team_logo,
-        NA
-      )
+        ""
       )
     )
 
@@ -1910,12 +1908,10 @@ generate_fantasy_participation_for_game_gt_table <- function(
       team_code == game$home_team_code
     ) |>
     mutate(
-      team_logo = as.character(
-        ifelse(
+      team_logo = ifelse(
         row_number() == 1,
         team_logo,
-        NA
-      )
+        ""
       )
     )
 
