@@ -2182,7 +2182,7 @@ generate_fantasy_participation_for_game_gt_table <- function(
     )
 
   return(
-    gt_group(
+    list(
       matchup_summary_gt,
       fantasy_roster_with_visiting_status_gt
     )

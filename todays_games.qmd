@@ -138,7 +138,7 @@ res <- purrr::map_chr(
         "      todays_games[i,],",
         "      fantasy_teams[[fantasy_team_name]]",
         "    )",
-        "  )",
+        "  ) |> list_flatten()",
         ")",
         "",
         "```",
@@ -151,15 +151,15 @@ res <- purrr::map_chr(
   }
 )
 
-gt_group(
-  .list = map(
-    seq_len(nrow(todays_games)),
-    \(i) generate_fantasy_participation_for_game_gt_table(
-      todays_games[i,],
-      fantasy_teams[[names(fantasy_teams)[[2]]]]
-    )
-  )
-)
+# gt_group(
+#   .list = map(
+#     seq_len(nrow(todays_games)),
+#     \(i) generate_fantasy_participation_for_game_gt_table(
+#       todays_games[i,],
+#       fantasy_teams[[names(fantasy_teams)[[1]]]]
+#     )
+#   ) |> list_flatten()
+# )
 
 cat(res, sep = "\n")
 ```
