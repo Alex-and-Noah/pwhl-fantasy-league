@@ -103,14 +103,14 @@ todays_games <- current_schedule |>
   ) |>
   mutate(
     away_team_logo = paste0(
-        "<img src='",
-        away_team_logo,
-        "' style='width:40px;height:40px;'/>"
+      "<img src='",
+      away_team_logo,
+      "' style='width:40px;height:40px;'/>"
     ),
     home_team_logo = paste0(
-        "<img src='",
-        home_team_logo,
-        "' style='width:40px;height:40px;'/>"
+      "<img src='",
+      home_team_logo,
+      "' style='width:40px;height:40px;'/>"
     )
   )
 ```
@@ -124,7 +124,9 @@ res <- purrr::map_chr(
     knitr::knit_child(
       text = c(
         # "## `r fantasy_team_name`",
-        glue("## <img src='{standings|>filter(fantasy_team_name == .env$fantasy_team_name)|>select(team_image)|>pull()}' width='30' height='30'>"),
+        glue(
+          "## <img src='{standings|>filter(fantasy_team_name == .env$fantasy_team_name)|>select(team_image)|>pull()}' width='30' height='30'>"
+        ),
         "",
         "```{r}",
         "#| echo: false",
@@ -147,6 +149,16 @@ res <- purrr::map_chr(
       quiet = TRUE
     )
   }
+)
+
+gt_group(
+  .list = map(
+    seq_len(nrow(todays_games)),
+    \\(i) generate_fantasy_participation_for_game_gt_table(
+      todays_games[i,],
+      fantasy_teams[[fantasy_team_name]]
+    )
+  )
 )
 
 cat(res, sep = "\n")
