@@ -1941,32 +1941,26 @@ generate_fantasy_participation_for_game_gt_table <- function(
     mutate(
       away_matchup_history = current_schedule |>
         filter(
-          (home_team_id %in%
-            c(
-              game$away_team_id,
-              game$home_team_id
-            )) &
-            (away_team_id %in%
-              c(
-                game$away_team_id,
-                game$home_team_id
-              ))
+          (away_team_id == game$away_team_id) |
+            (home_team_id == game$away_team_id)
         ) |>
         summarise(
           W = sum(
-            (winner_id == away_team_id) & (game_status == "Final"),
+            (winner_id == game$away_team_id) & (game_status == "Final"),
             na.rm = TRUE
           ),
           OTW = sum(
-            (winner_id == away_team_id) & (game_status != "Final"),
+            (winner_id == game$away_team_id) &
+              (game_status %in% c("Final OT", "Final SO")),
             na.rm = TRUE
           ),
           OTL = sum(
-            (winner_id == home_team_id) & (game_status != "Final"),
+            (winner_id != game$away_team_id) &
+              (game_status %in% c("Final OT", "Final SO")),
             na.rm = TRUE
           ),
           L = sum(
-            (winner_id == home_team_id) & (game_status == "Final"),
+            (winner_id != game$away_team_id) & (game_status == "Final"),
             na.rm = TRUE
           )
         ) |>
@@ -1983,32 +1977,26 @@ generate_fantasy_participation_for_game_gt_table <- function(
       ),
       home_matchup_history = current_schedule |>
         filter(
-          (home_team_id %in%
-            c(
-              game$away_team_id,
-              game$home_team_id
-            )) &
-            (away_team_id %in%
-              c(
-                game$away_team_id,
-                game$home_team_id
-              ))
+          (away_team_id == game$home_team_id) |
+            (home_team_id == game$home_team_id)
         ) |>
         summarise(
           W = sum(
-            (winner_id == home_team_id) & (game_status == "Final"),
+            (winner_id == game$home_team_id) & (game_status == "Final"),
             na.rm = TRUE
           ),
           OTW = sum(
-            (winner_id == home_team_id) & (game_status != "Final"),
+            (winner_id == game$home_team_id) &
+              (game_status %in% c("Final OT", "Final SO")),
             na.rm = TRUE
           ),
           OTL = sum(
-            (winner_id == away_team_id) & (game_status != "Final"),
+            (winner_id != game$home_team_id) &
+              (game_status %in% c("Final OT", "Final SO")),
             na.rm = TRUE
           ),
           L = sum(
-            (winner_id == away_team_id) & (game_status == "Final"),
+            (winner_id != game$home_team_id) & (game_status == "Final"),
             na.rm = TRUE
           )
         ) |>
@@ -2095,6 +2083,7 @@ generate_fantasy_participation_for_game_gt_table <- function(
     )
 
   fantasy_roster_with_visiting_status_gt <- fantasy_roster_with_visiting_status |>
+    # fantasy_roster_with_visiting_status |>
     gt() |>
     fmt_markdown(
       columns = player_headshot
@@ -2130,9 +2119,9 @@ generate_fantasy_participation_for_game_gt_table <- function(
       c(
         team_logo,
         player_headshot,
-        fantasy_points
-      ) ~ pct(10),
-      name ~ pct(10),
+      ) ~ pct(15),
+      fantasy_points ~ pct(20),
+      name ~ pct(40),
       everything() ~ pct(10)
     ) |>
     cols_label(
@@ -2141,7 +2130,7 @@ generate_fantasy_participation_for_game_gt_table <- function(
       player_headshot = "",
       name = "Name",
       position = "Pos.",
-      fantasy_points = "FPTD"
+      fantasy_points = "FP To Date"
     ) |>
     (\(x) {
       if ((nrow(fantasy_roster_away) == 0) | (nrow(fantasy_roster_home) == 0)) {
@@ -2151,7 +2140,7 @@ generate_fantasy_participation_for_game_gt_table <- function(
           x,
           style = cell_borders(
             sides = c("bottom"),
-            color = "navy",
+            color = "#2B2D42",
             weight = px(1.5),
             style = "solid"
           ),
@@ -2162,11 +2151,35 @@ generate_fantasy_participation_for_game_gt_table <- function(
     tab_style(
       style = cell_borders(
         sides = c("right"),
-        color = "navy",
+        color = "#2B2D42",
         weight = px(1.5),
         style = "solid"
       ),
       locations = cells_body(columns = 1)
+    ) |>
+    tab_header(
+      title = html(
+        paste0(
+          "<span>",
+          matchup_summary$away_team_code,
+          " </span>",
+          matchup_summary$away_team_logo,
+          "   @   ",
+          matchup_summary$home_team_logo,
+          "<span> ",
+          matchup_summary$home_team_code,
+          "</span>"
+        )
+      ),
+      subtitle = html(
+        paste0(
+          matchup_summary$away_matchup_history,
+          "     ",
+          matchup_summary$game_status,
+          "     ",
+          matchup_summary$home_matchup_history
+        )
+      )
     ) |>
     opt_css(
       css = '
@@ -2178,12 +2191,17 @@ generate_fantasy_participation_for_game_gt_table <- function(
         top: 0px !important;
         z-index: 10 !important;
         }
+        #custom_table .gt_heading {
+          vertical-align: middle;
+          text-align: center;
+          height: 80px; /* Optional fixed height to see vertical centering */
+        }
         '
     )
 
   return(
     list(
-      matchup_summary_gt,
+      # matchup_summary,
       fantasy_roster_with_visiting_status_gt
     )
   )
