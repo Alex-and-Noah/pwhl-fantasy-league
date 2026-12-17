@@ -2120,17 +2120,17 @@ generate_fantasy_participation_for_game_gt_table <- function(
         team_logo,
         player_headshot,
       ) ~ pct(15),
-      fantasy_points ~ pct(20),
+      fantasy_points ~ pct(10),
       name ~ pct(40),
       everything() ~ pct(10)
     ) |>
     cols_label(
-      team_logo = "Team",
+      team_logo = "",
       tp_jersey_number = "#",
       player_headshot = "",
       name = "Name",
       position = "Pos.",
-      fantasy_points = "FP To Date"
+      fantasy_points = "FP"
     ) |>
     (\(x) {
       if ((nrow(fantasy_roster_away) == 0) | (nrow(fantasy_roster_home) == 0)) {
@@ -2160,26 +2160,52 @@ generate_fantasy_participation_for_game_gt_table <- function(
     tab_header(
       title = html(
         paste0(
-          "<span>",
+          "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.8rem;'>",
           matchup_summary$away_team_code,
           " </span>",
           matchup_summary$away_team_logo,
-          "   @   ",
+          "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.7rem;'>",
+          matchup_summary$away_matchup_history,
+          "</span>",
+          "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
+          "-",
+          "</span>",
+          "<span style='display: inline-flex;align-items: center;text-align: center;font-size:0.8rem;'>",
+          matchup_summary$game_status,
+          "</span>",
+          "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
+          "-",
+          "</span>",
+          "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.7rem;'>",
+          matchup_summary$home_matchup_history,
+          "</span>",
           matchup_summary$home_team_logo,
-          "<span> ",
+          "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.8rem;'> ",
           matchup_summary$home_team_code,
           "</span>"
         )
-      ),
-      subtitle = html(
-        paste0(
-          matchup_summary$away_matchup_history,
-          "     ",
-          matchup_summary$game_status,
-          "     ",
-          matchup_summary$home_matchup_history
-        )
       )
+      #   paste0(
+      #     "<span>",
+      #     matchup_summary$away_team_code,
+      #     " </span>",
+      #     matchup_summary$away_team_logo,
+      #     "<span style='padding-inline:40px;text-align: center;'>@</span>",
+      #     matchup_summary$home_team_logo,
+      #     "<span> ",
+      #     matchup_summary$home_team_code,
+      #     "</span>"
+      #   )
+      # ),
+      # subtitle = html(
+      #   paste0(
+      #     matchup_summary$away_matchup_history,
+      #     "<span style='padding-inline:40px;text-align: center;'>",
+      #     matchup_summary$game_status,
+      #     "</span>",
+      #     matchup_summary$home_matchup_history
+      #   )
+      # )
     ) |>
     opt_css(
       css = '
@@ -2194,7 +2220,6 @@ generate_fantasy_participation_for_game_gt_table <- function(
         #custom_table .gt_heading {
           vertical-align: middle;
           text-align: center;
-          height: 80px; /* Optional fixed height to see vertical centering */
         }
         '
     )
