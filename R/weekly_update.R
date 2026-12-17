@@ -16,17 +16,17 @@ df <- read.csv("static/newsletter.csv")
 
 spotlight <- df |>
   mutate(date = as.Date(date) - Sys.Date()) |>
-  filter(!is.na(bio)) |>
+  filter(!is.na(bio), date >= 0) |>
   slice_min(date)
 
-df |>
-  mutate(
-    bio = case_when(
-      team == spotlight$team ~ NA,
-      .default = bio
-    )
-  ) |>
-  write.csv("static/newsletter.csv", row.names = FALSE)
+# df |>
+#   mutate(
+#     bio = case_when(
+#       team == spotlight$team ~ NA,
+#       .default = bio
+#     )
+#   ) |>
+#   write.csv("static/newsletter.csv", row.names = FALSE)
 
 WeeklyUpdate <- R6::R6Class(
   classname = "WeeklyUpdate",
@@ -137,7 +137,7 @@ WeeklyUpdate <- R6::R6Class(
       self$name <- self$fantasy_teams[[self$team]]$info$participant_name
       self$get_personalized_stats()
 
-      self$trade_alert <- trades_df <- self$fantasy_teams |>
+      self$trade_alert <- self$fantasy_teams |>
         map(
           `[[`,
           1
@@ -151,7 +151,7 @@ WeeklyUpdate <- R6::R6Class(
         filter(
           !is.na(trade_date),
           as.Date(self$current_date) > trade_date,
-          as.Date(self$current_date) > trade_date
+          as.Date(self$last_week) < trade_date
         ) |>
         mutate(
           expression = glue::glue(
@@ -756,7 +756,7 @@ WeeklyUpdate <- R6::R6Class(
           expression = case_when(
             delta == 0 ~ "Over the past week your position did not change.",
             delta < 0 ~ glue::glue(
-              'Over the past week your position increased by {delta}.'
+              'Over the past week your position increased by {-delta}.'
             ),
             delta > 0 ~ glue::glue(
               'Over the past week your position decreased by {delta}.'
@@ -779,9 +779,10 @@ WeeklyUpdate <- R6::R6Class(
 
 Here is your weekly PWHL Fantasy League Update! This week's email is sponsored by Meadow and Rambouillet. Thank you to our sponsors!
 
-## Temporary hard coded announcement :-)
+## Some website changes
 
-Fun fact! Toronto's evil 10 goal game actually broke some of our code! We think we fixed it all but please let us know if you see anything odd.
+- Since the website only updates once daily in the morning, we've updated the standings tables to show total FP as well as FP earned yesterday.
+- Check out the new **[Today's Games](https://alex-and-noah.github.io/pwhl-fantasy-league/todays_games.html)** page to get an overview of your Fantasy Roster's participation in today's games!
 
 ## This Week's Spotlight: {self$spotlight$team}
 
