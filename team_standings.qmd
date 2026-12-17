@@ -735,16 +735,21 @@ data |>
       autoWidth = TRUE,
       columnDefs = list(
         list(
+          width = "60px",
+          targets = 1
+        ),
+        list(
           visible = FALSE,
           targets = "team_colour"
         ),
         list(
-          width = "60px",
-          targets = 1
+          className = "dt-head-center",
+          targets = "_all"
         )
       ),
       dom = "t",
       scrollX = TRUE,
+      autoWidth = TRUE,
       fixedColumns = list(leftColumns = 1)
     )
   ) |>
