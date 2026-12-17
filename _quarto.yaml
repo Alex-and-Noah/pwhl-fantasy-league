@@ -18,7 +18,7 @@ website:
     left:
       - text: "Overview"
         href: index.qmd
-      - text: "Todays Games"
+      - text: "Today's Games"
         href: todays_games.qmd
       - text: "Standings"
         href: team_standings.qmd
