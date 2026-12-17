@@ -67,8 +67,12 @@ if (
       -c(
         fantasy_points,
         position_change_since_yesterday,
-        fantasy_points_change_since_yesterday,
         position_change_since_last_week,
+        fantasy_points_yesterday,
+        fantasy_points_earned_yesterday,
+        fantasy_points_one_week_ago,
+        fantasy_points_earned_last_week,
+        fantasy_points_change_since_yesterday,
         fantasy_points_change_since_last_week
       )
     ) |>
@@ -153,11 +157,24 @@ if (
 
 ```{r "standings full"}
 #| title: "Standings Today"
-standings |>
+data <- standings |>
+  arrange(
+    desc(
+      fantasy_points
+    )
+  ) |>
   mutate(
     fantasy_points = round(
       fantasy_points,
       2
+    ),
+    fantasy_points_earned_yesterday = paste0(
+      "(+",
+      round(
+        fantasy_points_earned_yesterday,
+          2
+        ),
+      ")"
     ),
     position_change_since_yesterday = case_when(
       position_change_since_yesterday == "-1" ~ "arrow-down",
@@ -171,7 +188,8 @@ standings |>
     fantasy_team_name,
     fantasy_points,
     position_change_since_yesterday,
-    fantasy_points_change_since_yesterday
+    fantasy_points_change_since_yesterday,
+    fantasy_points_earned_yesterday
   ) |>
   mutate(
     team_image = paste0(
@@ -179,12 +197,9 @@ standings |>
       team_image,
       "\" style=\"width:5vh;\">"
     )
-  ) |>
-  arrange(
-    desc(
-      fantasy_points
-    )
-  ) |>
+  )
+
+data |>
   gt() |>
   fmt_icon(
     columns = position_change_since_yesterday,
@@ -215,9 +230,17 @@ standings |>
   cols_hide(
     c(
       team_colour,
-      position_change_since_yesterday,
       fantasy_points_change_since_yesterday
     )
+  ) |>
+  cols_move(
+    columns = c(
+      fantasy_team_name,
+      position_change_since_yesterday,
+      fantasy_points,
+      fantasy_points_earned_yesterday
+    ),
+    after = team_image
   ) |>
   cols_width(
     team_image ~ px(60)
@@ -225,7 +248,9 @@ standings |>
   cols_label(
     team_image = "",
     fantasy_team_name = "Team Name",
-    fantasy_points = "Points"
+    position_change_since_yesterday = "",
+    fantasy_points = "Total",
+    fantasy_points_earned_yesterday = "Yest."
   ) |>
   cols_align(
     columns = everything(),

@@ -48,8 +48,6 @@ current_date <- readRDS(
   glue("data/current_date_season_{season_id}.RDS")
 )
 
-current_date <- as.Date("2026-12-12")
-
 current_schedule <- readRDS(
   glue("data/current_schedule_season_{season_id}.RDS")
 )

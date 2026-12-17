@@ -43,6 +43,13 @@ fantasy_teams <- readRDS(
 )
 ```
 
+::: {.callout-tip}
+Check out our new features!
+
+- Since the website only updates once daily in the morning, we've updated the standings tables to show total FP as well as FP earned yesterday.
+- Check out the new **Today's Games** page to get an overview of your Fantasy Roster's participation in today's games!
+:::
+
 ```{r "today's games"}
 todays_games <- current_schedule |>
   filter(
@@ -284,7 +291,7 @@ data |>
     team_image = "",
     fantasy_team_name = "Team Name",
     position_change_since_yesterday = "",
-    fantasy_points = "Today",
+    fantasy_points = "Total",
     fantasy_points_earned_yesterday = "Yest."
   ) |>
   cols_align(
