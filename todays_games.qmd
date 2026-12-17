@@ -1,0 +1,154 @@
+---
+title: "Today's Games"
+execute:
+  echo: false
+  warning: false
+  error: false
+---
+
+```{r "imports"}
+library(here)
+library(purrr)
+library(knitr)
+library(gt)
+library(dplyr)
+library(glue)
+library(tibble)
+
+invisible(
+  lapply(
+    list.files(
+      "./R/functions/",
+      full.names = TRUE
+    ),
+    source
+  )
+)
+
+environment(custom_gt_split) <- asNamespace("gt")
+assignInNamespace("gt_split", custom_gt_split, ns = "gt")
+
+season_id <- readRDS(
+  "data/season_id.RDS"
+)
+
+fantasy_teams <- readRDS(
+  glue("data/fantasy_teams_season_{season_id}.RDS")
+)
+
+team_info <- readRDS(
+  glue("data/team_info_season_{season_id}.RDS")
+)
+
+standings <- readRDS(
+  glue("data/standings_season_{season_id}.RDS")
+)
+
+current_date <- readRDS(
+  glue("data/current_date_season_{season_id}.RDS")
+)
+
+current_schedule <- readRDS(
+  glue("data/current_schedule_season_{season_id}.RDS")
+)
+
+team_info <- readRDS(
+  glue("data/team_info_season_{season_id}.RDS")
+)
+
+todays_games <- current_schedule |>
+  filter(
+    game_date == current_date
+  ) |>
+  left_join(
+    team_info %>%
+      rename_with(
+        ~ paste0(
+          "home_",
+          .
+        )
+      ),
+    by = join_by(
+      home_team == home_team_label,
+      home_team_id == home_team_id
+    )
+  ) |>
+  left_join(
+    team_info %>%
+      rename_with(
+        ~ paste0(
+          "away_",
+          .
+        )
+      ),
+    by = join_by(
+      away_team == away_team_label,
+      away_team_id == away_team_id
+    )
+  ) |>
+  select(
+    away_score, # away_tp_jersery_number
+    away_division, # away_player_headshot
+    away_team_id, # away_name
+    away_team_code, # away_position
+    away_team_logo, # away_fantasy_points
+    game_status, # blank,
+    home_team_logo, # home_tp_jersery_number
+    home_team_code, # home_player_headshot
+    home_team_id, # home_name
+    home_division, # home_position
+    home_score, # home_fantasy_points
+  ) |>
+  mutate(
+    away_team_logo = paste0(
+      "<img src='",
+      away_team_logo,
+      "' style='width:40px;height:40px;'/>"
+    ),
+    home_team_logo = paste0(
+      "<img src='",
+      home_team_logo,
+      "' style='width:40px;height:40px;'/>"
+    )
+  )
+```
+
+::: {.panel-tabset .nav-pills}
+```{r "Today's games - Overview"}
+#| output: asis
+res <- purrr::map_chr(
+  names(fantasy_teams),
+  function(fantasy_team_name) {
+    knitr::knit_child(
+      text = c(
+        # "## `r fantasy_team_name`",
+        glue(
+          "## <img src='{standings|>filter(fantasy_team_name == .env$fantasy_team_name)|>select(team_image)|>pull()}' width='30' height='30'>"
+        ),
+        "",
+        "```{r}",
+        "#| echo: false",
+        "#| output: asis",
+        "gt_group(",
+        "  .list = map(",
+        "    seq_len(nrow(todays_games)),",
+        "    \\(i) generate_fantasy_participation_for_game_gt_table(",
+        "      todays_games[i,],",
+        "      fantasy_teams[[fantasy_team_name]]",
+        "    )",
+        "  ) |> list_flatten()",
+        ")",
+        "",
+        "```",
+        "",
+        ""
+      ),
+      envir = environment(),
+      quiet = TRUE
+    )
+  }
+)
+
+cat(res, sep = "\n")
+```
+:::
