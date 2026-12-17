@@ -2101,9 +2101,6 @@ generate_fantasy_participation_for_game_gt_table <- function(
       tab_header(
         title = html(
           paste0(
-            "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.8rem;font-weight:bold;'>",
-            matchup_summary$away_team_code,
-            " </span>",
             matchup_summary$away_team_logo,
             "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.7rem;'>",
             matchup_summary$away_matchup_history,
@@ -2120,10 +2117,7 @@ generate_fantasy_participation_for_game_gt_table <- function(
             "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.7rem;'>",
             matchup_summary$home_matchup_history,
             "</span>",
-            matchup_summary$home_team_logo,
-            "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.8rem;font-weight:bold;'> ",
-            matchup_summary$home_team_code,
-            "</span>"
+            matchup_summary$home_team_logo
           )
         )
       ) |>
@@ -2223,9 +2217,6 @@ generate_fantasy_participation_for_game_gt_table <- function(
       tab_header(
         title = html(
           paste0(
-            "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.8rem;font-weight:bold;'>",
-            matchup_summary$away_team_code,
-            " </span>",
             matchup_summary$away_team_logo,
             "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.7rem;'>",
             matchup_summary$away_matchup_history,
@@ -2242,10 +2233,7 @@ generate_fantasy_participation_for_game_gt_table <- function(
             "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.7rem;'>",
             matchup_summary$home_matchup_history,
             "</span>",
-            matchup_summary$home_team_logo,
-            "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.8rem;font-weight:bold;'> ",
-            matchup_summary$home_team_code,
-            "</span>"
+            matchup_summary$home_team_logo
           )
         )
       ) |>
