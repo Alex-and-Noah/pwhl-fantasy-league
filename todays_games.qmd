@@ -151,7 +151,6 @@ res <- purrr::map_chr(
   }
 )
 
-
 cat(res, sep = "\n")
 ```
 :::

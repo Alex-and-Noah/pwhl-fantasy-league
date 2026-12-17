@@ -2022,193 +2022,113 @@ generate_fantasy_participation_for_game_gt_table <- function(
       home_team_code
     )
 
-  matchup_summary_gt <- matchup_summary |>
-    gt() |>
-    fmt_markdown(
-      columns = c(
-        away_team_logo,
-        home_team_logo
-      )
-    ) |>
-    cols_align(
-      align = "center",
-      columns = everything()
-    ) |>
-    tab_options(
-      table.background.color = '#F5F5F5',
-      column_labels.background.color = '#2B2D42',
-      table.font.size = px(16),
-      table.border.top.color = 'transparent',
-      table.border.bottom.color = 'transparent',
-      table_body.hlines.color = 'transparent',
-      table_body.border.bottom.color = 'transparent',
-      column_labels.border.bottom.color = 'transparent',
-      column_labels.border.top.color = 'transparent'
-    ) |>
-    cols_width(
-      c(
-        away_team_code,
-        home_team_code
-      ) ~ pct(10),
-      c(
-        away_team_logo,
-        home_team_logo
-      ) ~ pct(10),
-      c(
-        away_matchup_history,
-        home_matchup_history
-      ) ~ pct(20),
-      game_status ~ pct(20)
-    ) |>
-    cols_label(
-      away_team_code = "",
-      away_team_logo = "Away",
-      away_matchup_history = "",
-      game_status = "",
-      home_matchup_history = "",
-      home_team_logo = "Home",
-      home_team_code = ""
-    ) |>
-    opt_css(
-      css = '
-        table tr:nth-child(odd) {
-        background-color: #e0dedeff;
-        }
-        .gt_col_heading {
-        position: sticky !important;
-        top: 0px !important;
-        z-index: 10 !important;
-        }
-        '
-    )
-
-  fantasy_roster_with_visiting_status_gt <- fantasy_roster_with_visiting_status |>
-    # fantasy_roster_with_visiting_status |>
-    gt() |>
-    fmt_markdown(
-      columns = player_headshot
-    ) |>
-    fmt_image(
-      columns = team_logo,
-      rows = (team_logo != "")
-    ) |>
-    sub_missing(
-      columns = team_logo,
-      missing_text = ""
-    ) |>
-    cols_align(
-      align = "center",
-      columns = -name
-    ) |>
-    cols_align(
-      align = "left",
-      columns = name
-    ) |>
-    tab_options(
-      table.background.color = '#F5F5F5',
-      column_labels.background.color = '#2B2D42',
-      table.font.size = px(16),
-      table.border.top.color = 'transparent',
-      table.border.bottom.color = 'transparent',
-      table_body.hlines.color = 'transparent',
-      table_body.border.bottom.color = 'transparent',
-      column_labels.border.bottom.color = 'transparent',
-      column_labels.border.top.color = 'transparent'
-    ) |>
-    cols_width(
-      c(
-        team_logo,
-        player_headshot,
-      ) ~ pct(15),
-      fantasy_points ~ pct(10),
-      name ~ pct(40),
-      everything() ~ pct(10)
-    ) |>
-    cols_label(
+  if (nrow(fantasy_roster_with_visiting_status) == 0) {
+    fantasy_roster_with_visiting_status_gt <- tibble(
       team_logo = "",
-      tp_jersey_number = "#",
-      player_headshot = "",
-      name = "Name",
-      position = "Pos.",
-      fantasy_points = "FP"
+      tp_jersey_number = "",
+      player_headshot = "https://raw.githubusercontent.com/Alex-and-Noah/pwhl-fantasy-league/refs/heads/main/static/team_images/2025_2026/crybabie.png",
+      name = "No players this game",
+      position = "",
+      fantasy_points = ""
     ) |>
-    (\(x) {
-      if ((nrow(fantasy_roster_away) == 0) | (nrow(fantasy_roster_home) == 0)) {
-        x
-      } else {
-        tab_style(
-          x,
-          style = cell_borders(
-            sides = c("bottom"),
-            color = "#2B2D42",
-            weight = px(1.5),
-            style = "solid"
-          ),
-          locations = cells_body(rows = nrow(fantasy_roster_away))
+      gt() |>
+      fmt_image(
+        columns = player_headshot
+      ) |>
+      cols_align(
+        align = "center",
+        columns = -name
+      ) |>
+      cols_align(
+        align = "left",
+        columns = name
+      ) |>
+      tab_options(
+        table.background.color = '#F5F5F5',
+        column_labels.background.color = '#2B2D42',
+        table.font.size = px(16),
+        table.border.top.color = 'transparent',
+        table.border.bottom.color = 'transparent',
+        table_body.hlines.color = 'transparent',
+        table_body.border.bottom.color = 'transparent',
+        column_labels.border.bottom.color = 'transparent',
+        column_labels.border.top.color = 'transparent'
+      ) |>
+      cols_width(
+        c(
+          team_logo,
+          player_headshot,
+        ) ~ pct(15),
+        fantasy_points ~ pct(10),
+        name ~ pct(40),
+        everything() ~ pct(10)
+      ) |>
+      cols_label(
+        team_logo = "",
+        tp_jersey_number = "#",
+        player_headshot = "",
+        name = "Name",
+        position = "Pos.",
+        fantasy_points = "FP"
+      ) |>
+      (\(x) {
+        if (
+          (nrow(fantasy_roster_away) == 0) | (nrow(fantasy_roster_home) == 0)
+        ) {
+          x
+        } else {
+          tab_style(
+            x,
+            style = cell_borders(
+              sides = c("bottom"),
+              color = "#2B2D42",
+              weight = px(1.5),
+              style = "solid"
+            ),
+            locations = cells_body(rows = nrow(fantasy_roster_away))
+          )
+        }
+      })() |>
+      tab_style(
+        style = cell_borders(
+          sides = c("right"),
+          color = "#2B2D42",
+          weight = px(1.5),
+          style = "solid"
+        ),
+        locations = cells_body(columns = 1)
+      ) |>
+      tab_header(
+        title = html(
+          paste0(
+            "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.8rem;'>",
+            matchup_summary$away_team_code,
+            " </span>",
+            matchup_summary$away_team_logo,
+            "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.7rem;'>",
+            matchup_summary$away_matchup_history,
+            "</span>",
+            "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
+            "-",
+            "</span>",
+            "<span style='display: inline-flex;align-items: center;text-align: center;font-size:0.8rem;'>",
+            matchup_summary$game_status,
+            "</span>",
+            "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
+            "-",
+            "</span>",
+            "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.7rem;'>",
+            matchup_summary$home_matchup_history,
+            "</span>",
+            matchup_summary$home_team_logo,
+            "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.8rem;'> ",
+            matchup_summary$home_team_code,
+            "</span>"
+          )
         )
-      }
-    })() |>
-    tab_style(
-      style = cell_borders(
-        sides = c("right"),
-        color = "#2B2D42",
-        weight = px(1.5),
-        style = "solid"
-      ),
-      locations = cells_body(columns = 1)
-    ) |>
-    tab_header(
-      title = html(
-        paste0(
-          "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.8rem;'>",
-          matchup_summary$away_team_code,
-          " </span>",
-          matchup_summary$away_team_logo,
-          "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.7rem;'>",
-          matchup_summary$away_matchup_history,
-          "</span>",
-          "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
-          "-",
-          "</span>",
-          "<span style='display: inline-flex;align-items: center;text-align: center;font-size:0.8rem;'>",
-          matchup_summary$game_status,
-          "</span>",
-          "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
-          "-",
-          "</span>",
-          "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.7rem;'>",
-          matchup_summary$home_matchup_history,
-          "</span>",
-          matchup_summary$home_team_logo,
-          "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.8rem;'> ",
-          matchup_summary$home_team_code,
-          "</span>"
-        )
-      )
-      #   paste0(
-      #     "<span>",
-      #     matchup_summary$away_team_code,
-      #     " </span>",
-      #     matchup_summary$away_team_logo,
-      #     "<span style='padding-inline:40px;text-align: center;'>@</span>",
-      #     matchup_summary$home_team_logo,
-      #     "<span> ",
-      #     matchup_summary$home_team_code,
-      #     "</span>"
-      #   )
-      # ),
-      # subtitle = html(
-      #   paste0(
-      #     matchup_summary$away_matchup_history,
-      #     "<span style='padding-inline:40px;text-align: center;'>",
-      #     matchup_summary$game_status,
-      #     "</span>",
-      #     matchup_summary$home_matchup_history
-      #   )
-      # )
-    ) |>
-    opt_css(
-      css = '
+      ) |>
+      opt_css(
+        css = '
         table tr:nth-child(odd) {
         background-color: #e0dedeff;
         }
@@ -2222,7 +2142,130 @@ generate_fantasy_participation_for_game_gt_table <- function(
           text-align: center;
         }
         '
-    )
+      )
+  } else {
+    fantasy_roster_with_visiting_status_gt <- fantasy_roster_with_visiting_status |>
+      gt() |>
+      fmt_markdown(
+        columns = player_headshot
+      ) |>
+      fmt_image(
+        columns = team_logo,
+        rows = (team_logo != "")
+      ) |>
+      sub_missing(
+        columns = team_logo,
+        missing_text = ""
+      ) |>
+      cols_align(
+        align = "center",
+        columns = -name
+      ) |>
+      cols_align(
+        align = "left",
+        columns = name
+      ) |>
+      tab_options(
+        table.background.color = '#F5F5F5',
+        column_labels.background.color = '#2B2D42',
+        table.font.size = px(16),
+        table.border.top.color = 'transparent',
+        table.border.bottom.color = 'transparent',
+        table_body.hlines.color = 'transparent',
+        table_body.border.bottom.color = 'transparent',
+        column_labels.border.bottom.color = 'transparent',
+        column_labels.border.top.color = 'transparent'
+      ) |>
+      cols_width(
+        c(
+          team_logo,
+          player_headshot,
+        ) ~ pct(15),
+        fantasy_points ~ pct(10),
+        name ~ pct(40),
+        everything() ~ pct(10)
+      ) |>
+      cols_label(
+        team_logo = "",
+        tp_jersey_number = "#",
+        player_headshot = "",
+        name = "Name",
+        position = "Pos.",
+        fantasy_points = "FP"
+      ) |>
+      (\(x) {
+        if (
+          (nrow(fantasy_roster_away) == 0) | (nrow(fantasy_roster_home) == 0)
+        ) {
+          x
+        } else {
+          tab_style(
+            x,
+            style = cell_borders(
+              sides = c("bottom"),
+              color = "#2B2D42",
+              weight = px(1.5),
+              style = "solid"
+            ),
+            locations = cells_body(rows = nrow(fantasy_roster_away))
+          )
+        }
+      })() |>
+      tab_style(
+        style = cell_borders(
+          sides = c("right"),
+          color = "#2B2D42",
+          weight = px(1.5),
+          style = "solid"
+        ),
+        locations = cells_body(columns = 1)
+      ) |>
+      tab_header(
+        title = html(
+          paste0(
+            "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.8rem;'>",
+            matchup_summary$away_team_code,
+            " </span>",
+            matchup_summary$away_team_logo,
+            "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.7rem;'>",
+            matchup_summary$away_matchup_history,
+            "</span>",
+            "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
+            "-",
+            "</span>",
+            "<span style='display: inline-flex;align-items: center;text-align: center;font-size:0.8rem;'>",
+            matchup_summary$game_status,
+            "</span>",
+            "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
+            "-",
+            "</span>",
+            "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.7rem;'>",
+            matchup_summary$home_matchup_history,
+            "</span>",
+            matchup_summary$home_team_logo,
+            "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.8rem;'> ",
+            matchup_summary$home_team_code,
+            "</span>"
+          )
+        )
+      ) |>
+      opt_css(
+        css = '
+        table tr:nth-child(odd) {
+        background-color: #e0dedeff;
+        }
+        .gt_col_heading {
+        position: sticky !important;
+        top: 0px !important;
+        z-index: 10 !important;
+        }
+        #custom_table .gt_heading {
+          vertical-align: middle;
+          text-align: center;
+        }
+        '
+      )
+  }
 
   return(
     list(
