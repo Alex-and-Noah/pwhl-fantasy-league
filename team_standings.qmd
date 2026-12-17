@@ -748,7 +748,7 @@ data |>
         )
       ),
       dom = "t",
-      scrollX = TRUE,
+      # scrollX = TRUE
       autoWidth = TRUE,
       fixedColumns = list(leftColumns = 1)
     )
