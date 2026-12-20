@@ -1862,6 +1862,9 @@ generate_fantasy_participation_for_game_gt_table <- function(
         fantasy_points
       )
   ) |>
+    filter(
+      name != fantasy_team$info$old_player
+    ) |>
     merge(
       team_info
     ) |>
