@@ -151,7 +151,7 @@ WeeklyUpdate <- R6::R6Class(
         filter(
           !is.na(trade_date),
           as.Date(self$current_date) > trade_date,
-          as.Date(self$last_week - 2) < trade_date
+          as.Date(self$last_week - 1) < trade_date
         ) |>
         mutate(
           expression = glue::glue(
@@ -797,6 +797,8 @@ self$trade_alert |>
   glue_collapse(sep = '\n')
 
       )
+    } else{
+    paste0('## No trades this week.\n\n'
     }}
 
 ## Your Overview
