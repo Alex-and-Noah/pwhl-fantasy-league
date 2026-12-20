@@ -151,7 +151,7 @@ WeeklyUpdate <- R6::R6Class(
         filter(
           !is.na(trade_date),
           as.Date(self$current_date) > trade_date,
-          as.Date(self$last_week) < trade_date
+          as.Date(self$last_week - 2) < trade_date
         ) |>
         mutate(
           expression = glue::glue(
@@ -770,7 +770,6 @@ WeeklyUpdate <- R6::R6Class(
       three_stars_table <- self$make_three_stars_table()
 
       weekly_standings_table <- self$make_weekly_table()
-
       self$email_content <- compose_email(
         body = md(
           glue(
@@ -825,7 +824,6 @@ Your three stars of the week (3 top performing players) are
           "Something look off? Reply to this email, open an issue or a PR on [Github](https://github.com/Alex-and-Noah/pwhl-fantasy-league/issues)."
         )
       )
-
       self$email_content |>
         saveRDS(
           file = glue::glue(
