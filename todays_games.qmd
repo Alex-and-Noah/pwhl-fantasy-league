@@ -14,6 +14,8 @@ library(gt)
 library(dplyr)
 library(glue)
 library(tibble)
+library(bslib)
+library(bsicons)
 
 invisible(
   lapply(
@@ -129,15 +131,30 @@ res <- purrr::map_chr(
         "```{r}",
         "#| echo: false",
         "#| output: asis",
-        "gt_group(",
-        "  .list = map(",
-        "    seq_len(nrow(todays_games)),",
-        "    \\(i) generate_fantasy_participation_for_game_gt_table(",
-        "      todays_games[i,],",
-        "      fantasy_teams[[fantasy_team_name]]",
-        "    )",
-        "  ) |> list_flatten()",
-        ")",
+        "if (nrow(todays_games) == 0) {",
+        "  value_box(",
+        "    title = 'No data available',",
+        "    showcase = bs_icon(",
+        "      'hourglass-split',",
+        "      size = '6vh'",
+        "    ),",
+        "    value = tags$p(",
+        "      'No games today :(',",
+        "      style = 'font-size: 4vh;'",
+        "    ),",
+        "    theme = 'danger'",
+        "  )",
+        "} else {",
+        "  gt_group(",
+        "    .list = map(",
+        "      seq_len(nrow(todays_games)),",
+        "      \\(i) generate_fantasy_participation_for_game_gt_table(",
+        "        todays_games[i,],",
+        "        fantasy_teams[[fantasy_team_name]]",
+        "      )",
+        "    ) |> list_flatten()",
+        "  )",
+        "}",
         "",
         "```",
         "",
