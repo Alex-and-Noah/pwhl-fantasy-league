@@ -1,35 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://alex-and-noah.github.io/pwhl-fantasy-league/schedule.html</loc>
-    <lastmod>2026-12-21T02:22:23.811Z</lastmod>
-  </url>
-  <url>
     <loc>https://alex-and-noah.github.io/pwhl-fantasy-league/team_standings.html</loc>
-    <lastmod>2026-12-21T02:22:23.824Z</lastmod>
-  </url>
-  <url>
-    <loc>https://alex-and-noah.github.io/pwhl-fantasy-league/todays_games.html</loc>
-    <lastmod>2026-12-21T02:22:23.824Z</lastmod>
-  </url>
-  <url>
-    <loc>https://alex-and-noah.github.io/pwhl-fantasy-league/draft_info.html</loc>
-    <lastmod>2026-12-21T02:22:23.810Z</lastmod>
-  </url>
-  <url>
-    <loc>https://alex-and-noah.github.io/pwhl-fantasy-league/pwhl_rosters.html</loc>
-    <lastmod>2026-12-21T02:22:23.810Z</lastmod>
+    <lastmod>2026-12-21T09:20:30.401Z</lastmod>
   </url>
   <url>
     <loc>https://alex-and-noah.github.io/pwhl-fantasy-league/fantasy_rosters.html</loc>
-    <lastmod>2026-12-21T02:22:23.810Z</lastmod>
+    <lastmod>2026-12-21T09:20:30.388Z</lastmod>
+  </url>
+  <url>
+    <loc>https://alex-and-noah.github.io/pwhl-fantasy-league/schedule.html</loc>
+    <lastmod>2026-12-21T09:20:30.390Z</lastmod>
+  </url>
+  <url>
+    <loc>https://alex-and-noah.github.io/pwhl-fantasy-league/todays_games.html</loc>
+    <lastmod>2026-12-21T09:20:30.401Z</lastmod>
+  </url>
+  <url>
+    <loc>https://alex-and-noah.github.io/pwhl-fantasy-league/pwhl_rosters.html</loc>
+    <lastmod>2026-12-21T09:20:30.388Z</lastmod>
   </url>
   <url>
     <loc>https://alex-and-noah.github.io/pwhl-fantasy-league/fantasy_draft_data.html</loc>
-    <lastmod>2026-12-21T02:22:23.810Z</lastmod>
+    <lastmod>2026-12-21T09:20:30.388Z</lastmod>
+  </url>
+  <url>
+    <loc>https://alex-and-noah.github.io/pwhl-fantasy-league/draft_info.html</loc>
+    <lastmod>2026-12-21T09:20:30.388Z</lastmod>
   </url>
   <url>
     <loc>https://alex-and-noah.github.io/pwhl-fantasy-league/index.html</loc>
-    <lastmod>2026-12-21T02:22:23.810Z</lastmod>
+    <lastmod>2026-12-21T09:20:30.388Z</lastmod>
   </url>
 </urlset>
