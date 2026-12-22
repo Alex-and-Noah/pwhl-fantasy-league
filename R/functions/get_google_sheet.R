@@ -31,6 +31,8 @@ get_google_sheet <- function(
     )
   }
 
+  gs4_deauth()
+
   df <- read_sheet(
     ss = url,
     sheet = sheet_name,
