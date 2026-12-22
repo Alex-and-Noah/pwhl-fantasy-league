@@ -9,6 +9,7 @@ execute:
 ```{r "imports"}
 library(tidyverse)
 library(DT)
+library(MASS)
 ```
 
 ```{r "source"}
@@ -79,13 +80,13 @@ fantasy_draft_values_season_8 |>
   ) |>
   left_join(
     fantasy_points_season_8 |>
-      select(
+      dplyr::select(
         name,
         fantasy_points
       ),
     by = "name"
   ) |>
-  select(
+  dplyr::select(
     name,
     fantasy_points,
     projected_fantasy_points,
@@ -130,7 +131,7 @@ fantasy_points_season_8 |>
       filter(
         rookie == -1
       ) |>
-      select(
+      dplyr::select(
         name,
         overall_draft_position_squished
       ),
@@ -164,7 +165,7 @@ fantasy_points_season_8 |>
       filter(
         rookie == -1
       ) |>
-      select(
+      dplyr::select(
         name,
         overall_draft_position_squished
       ),
@@ -183,7 +184,7 @@ fantasy_points_season_8 |>
     overall_draft_position_squished,
     name
   ) |>
-  select(
+  dplyr::select(
     name,
     overall_draft_position_squished,
     projected_fantasy_points
@@ -210,7 +211,7 @@ fantasy_points_season_8 |>
       filter(
         rookie == -1
       ) |>
-      select(
+      dplyr::select(
         name,
         overall_draft_position_squished
       ),
@@ -244,7 +245,7 @@ fantasy_points_season_8 |>
       filter(
         rookie == -1
       ) |>
-      select(
+      dplyr::select(
         name,
         overall_draft_position_squished
       ),
@@ -263,7 +264,7 @@ fantasy_points_season_8 |>
     overall_draft_position_squished,
     name
   ) |>
-  select(
+  dplyr::select(
     name,
     overall_draft_position_squished,
     projected_fantasy_points
@@ -290,7 +291,7 @@ fantasy_points_season_8 |>
       filter(
         rookie == -1
       ) |>
-      select(
+      dplyr::select(
         name,
         overall_draft_position_squished
       ),
@@ -324,7 +325,7 @@ fantasy_points_season_8 |>
       filter(
         rookie == -1
       ) |>
-      select(
+      dplyr::select(
         name,
         overall_draft_position_squished
       ),
@@ -343,7 +344,7 @@ fantasy_points_season_8 |>
     overall_draft_position_squished,
     name
   ) |>
-  select(
+  dplyr::select(
     name,
     overall_draft_position_squished,
     projected_fantasy_points
@@ -503,7 +504,7 @@ fantasy_points_season_8 |>
       filter(
         rookie == -1
       ) |>
-      select(
+      dplyr::select(
         name,
         overall_draft_position_squished
       ),
@@ -519,7 +520,7 @@ fantasy_points_season_8 |>
     desc(projected_fantasy_points),
     name
   ) |>
-  select(
+  dplyr::select(
     name,
     overall_draft_position_squished,
     projected_fantasy_points
@@ -571,7 +572,7 @@ fantasy_points_season_8 |>
       filter(
         rookie == -1
       ) |>
-      select(
+      dplyr::select(
         name,
         overall_draft_position_squished
       ),
@@ -587,7 +588,7 @@ fantasy_points_season_8 |>
     desc(projected_fantasy_points),
     name
   ) |>
-  select(
+  dplyr::select(
     name,
     overall_draft_position_squished,
     projected_fantasy_points
@@ -639,7 +640,7 @@ fantasy_points_season_8 |>
       filter(
         rookie == -1
       ) |>
-      select(
+      dplyr::select(
         name,
         overall_draft_position_squished
       ),
@@ -655,7 +656,7 @@ fantasy_points_season_8 |>
     desc(projected_fantasy_points),
     name
   ) |>
-  select(
+  dplyr::select(
     name,
     overall_draft_position_squished,
     projected_fantasy_points
@@ -709,7 +710,7 @@ fantasy_draft_values_season_8 |>
     overall_draft_position,
     name
   ) |>
-  select(
+  dplyr::select(
     name,
     overall_draft_position,
     position,
@@ -764,7 +765,7 @@ percentiles <- fantasy_draft_values_season_8 |>
 q75_F <- percentiles |>
   filter(
     position == "F"
-  ) |> select(
+  ) |> dplyr::select(
     q75
   ) |>
   pull()
@@ -772,7 +773,7 @@ q75_F <- percentiles |>
 q75_D <- percentiles |>
   filter(
     position == "D"
-  ) |> select(
+  ) |> dplyr::select(
     q75
   ) |>
   pull()
@@ -780,7 +781,7 @@ q75_D <- percentiles |>
 q75_G <- percentiles |>
   filter(
     position == "G"
-  ) |> select(
+  ) |> dplyr::select(
     q75
   ) |>
   pull()
@@ -805,7 +806,7 @@ We can check how this process for assigning FDVs compares against actual FP earn
 fantasy_draft_values_season_5 |>
   left_join(
     fantasy_points_season_8 |>
-      select(
+      dplyr::select(
         name,
         position,
         fantasy_points
@@ -818,7 +819,7 @@ fantasy_draft_values_season_5 |>
   filter(
     rookie == 0
   ) |>
-  select(
+  dplyr::select(
     name,
     position,
     fantasy_draft_value,
@@ -865,7 +866,7 @@ fantasy_draft_values_season_5 |>
   ) |>
   left_join(
     fantasy_points_season_8 |>
-      select(
+      dplyr::select(
         name,
         position,
         fantasy_points
@@ -875,7 +876,7 @@ fantasy_draft_values_season_5 |>
       "position"
     )
   ) |>
-  select(
+  dplyr::select(
     name,
     position,
     overall_draft_position,
@@ -916,19 +917,23 @@ fantasy_draft_values_season_5 |>
 ```
 
 :::
-<!--
+
 ## PFP over FDV - Scatter plot and Line of Best Fit
+
+We can have a look at the general trend of a player's earned PFPs one year over her assigned FDV that year (based on the prior year). In general, we would expect that the higher a players FDV, the better her performance in the following year, leading to a higher earned PFP. The plots below aim to give an idea of these trends in practice by fitting a line to the scatter plot of PFP over FDV. In this case, we use robust linear regression method provided by the [`rlm()`](https://www.rdocumentation.org/packages/MASS/versions/7.3-66/topics/rlm) function of the [`MASS` R package](https://cran.r-project.org/web/packages/MASS/index.html); this choice of regression is mainly due to the fact that we expect a certain number of outliers in players' performance each year and we want to focus on the general trend here in spite of that.
+
+The black lines indicate where `PFP = FDV`: if a linear regression were to agree exactly with this line, this would indicate that the FDVs are a very accurate predictor of PFPs the following year. However, as noted above, the FDV computation ignores team stats accrued over the last year so we would expect the linear regressions to underestimate PFP i.e. the slope of the linear regression should be less than that of the black line.
 
 ::: {.panel-tabset}
 
-### Rookie Status
+### Rookies
 
-```{r "2025 - plots: rookie status"}
+```{r "2025 - plots: rookies"}
 
 data <- fantasy_draft_values_season_5 |>
   inner_join(
     fantasy_points_season_8 |>
-      select(
+      dplyr::select(
         name,
         position,
         fantasy_points
@@ -938,7 +943,7 @@ data <- fantasy_draft_values_season_5 |>
       "position"
     )
   ) |>
-  select(
+  dplyr::select(
     name,
     rookie,
     position,
@@ -948,7 +953,10 @@ data <- fantasy_draft_values_season_5 |>
   )
 
 ggplot(
-  data,
+  data |>
+    filter(
+      rookie == -1
+    ),
   aes(
     x = fantasy_draft_value
   )
@@ -956,40 +964,50 @@ ggplot(
   geom_point(
     aes(
       y = fantasy_points,
-      colour = factor(rookie)
     ),
     size = 3
   ) +
   geom_smooth(
-    data = \(df) filter(df, rookie == 1),
     aes(
       y = fantasy_points
     ),
-    method = "lm",
+    method = MASS::rlm,
     se = TRUE,
-    col = "blue"
-  ) +
-  geom_smooth(
-    data = \(df) filter(df, rookie == 0),
-    aes(
-      y = fantasy_points
-    ),
-    method = "lm",
-    se = TRUE,
-    col = "red"
+    col = "pink"
   ) +
   geom_line(
     aes(
       y = fantasy_draft_value
     )
+  ) +
+  labs(
+    x = "Fantasy Draft Values (FDVs)",
+    y = "Projected Fantasy Points (PFPs)"
+  ) +
+  scale_color_identity() +
+  guides(
+    colour = guide_legend(
+      override.aes = list(
+        size = 10
+      )
+    )
+  ) +
+  theme_minimal() +
+  theme(
+    plot.background = element_rect(
+      fill = "#e0e0e0"
+    )
   )
 ```
 
-### Position
+### Non-rookies
 
-```{r "2025 - plots: position"}
+```{r "2025 - plots: non-rookies"}
 ggplot(
-  data,
+  data |>
+    filter(
+      rookie != -1
+    ),
   aes(
     x = fantasy_draft_value
   )
@@ -997,34 +1015,116 @@ ggplot(
   geom_point(
     aes(
       y = fantasy_points,
-      colour = factor(position)
     ),
     size = 3
   ) +
   geom_smooth(
-    data = \(df) filter(df, position == "F"),
     aes(
       y = fantasy_points
     ),
-    method = "lm",
+    method = MASS::rlm,
+    se = TRUE,
+    col = "orange"
+  ) +
+  geom_line(
+    aes(
+      y = fantasy_draft_value
+    )
+  ) +
+  labs(
+    x = "Fantasy Draft Values (FDVs)",
+    y = "Projected Fantasy Points (PFPs)"
+  ) +
+  scale_color_identity() +
+  guides(
+    colour = guide_legend(
+      override.aes = list(
+        size = 10
+      )
+    )
+  ) +
+  theme_minimal() +
+  theme(
+    plot.background = element_rect(
+      fill = "#e0e0e0"
+    )
+  )
+```
+
+### Forwards
+
+```{r "2025 - plots: forwards"}
+ggplot(
+  data |>
+  filter(
+    position == "F"
+  ),
+  aes(
+    x = fantasy_draft_value
+  )
+) +
+  geom_point(
+    aes(
+      y = fantasy_points
+    ),
+    size = 3
+  ) +
+  geom_smooth(
+    aes(
+      y = fantasy_points
+    ),
+    method = MASS::rlm,
     se = TRUE,
     col = "green"
   ) +
-  geom_smooth(
-    data = \(df) filter(df, position == "D"),
+  geom_line(
+    aes(
+      y = fantasy_draft_value
+    )
+  ) +
+  labs(
+    x = "Fantasy Draft Values (FDVs)",
+    y = "Projected Fantasy Points (PFPs)"
+  ) +
+  scale_color_identity() +
+  guides(
+    colour = guide_legend(
+      override.aes = list(
+        size = 10
+      )
+    )
+  ) +
+  theme_minimal() +
+  theme(
+    plot.background = element_rect(
+      fill = "#e0e0e0"
+    )
+  )
+```
+
+### Defenders
+
+```{r "2025 - plots: defenders"}
+ggplot(
+  data |>
+  filter(
+    position == "D"
+  ),
+  aes(
+    x = fantasy_draft_value
+  )
+) +
+  geom_point(
     aes(
       y = fantasy_points
     ),
-    method = "lm",
-    se = TRUE,
-    col = "red"
+    size = 3
   ) +
   geom_smooth(
-    data = \(df) filter(df, position == "G"),
     aes(
       y = fantasy_points
     ),
-    method = "lm",
+    method = MASS::rlm,
     se = TRUE,
     col = "blue"
   ) +
@@ -1032,10 +1132,79 @@ ggplot(
     aes(
       y = fantasy_draft_value
     )
+  ) +
+  labs(
+    x = "Fantasy Draft Values (FDVs)",
+    y = "Projected Fantasy Points (PFPs)"
+  ) +
+  scale_color_identity() +
+  guides(
+    colour = guide_legend(
+      override.aes = list(
+        size = 10
+      )
+    )
+  ) +
+  theme_minimal() +
+  theme(
+    plot.background = element_rect(
+      fill = "#e0e0e0"
+    )
   )
 ```
 
-::: -->
+### Goalies
+
+```{r "2025 - plots: goalies"}
+ggplot(
+  data |>
+  filter(
+    position == "G"
+  ),
+  aes(
+    x = fantasy_draft_value
+  )
+) +
+  geom_point(
+    aes(
+      y = fantasy_points
+    ),
+    size = 3
+  ) +
+  geom_smooth(
+    aes(
+      y = fantasy_points
+    ),
+    method = MASS::rlm,
+    se = TRUE,
+    col = "red"
+  ) +
+  geom_line(
+    aes(
+      y = fantasy_draft_value
+    )
+  ) +
+  labs(
+    x = "Fantasy Draft Values (FDVs)",
+    y = "Projected Fantasy Points (PFPs)"
+  ) +
+  scale_color_identity() +
+  guides(
+    colour = guide_legend(
+      override.aes = list(
+        size = 10
+      )
+    )
+  ) +
+  theme_minimal() +
+  theme(
+    plot.background = element_rect(
+      fill = "#e0e0e0"
+    )
+  )
+```
+
+:::
 
 ## Fantasy teams {#sec-fantasy_teams}
 
@@ -1048,7 +1217,7 @@ lapply(
 
     bind_rows(
       fantasy_teams_season_8[[fantasy_team_name]]$roster$skaters |>
-        select(
+        dplyr::select(
           name,
           team_code,
           rookie,
@@ -1059,7 +1228,7 @@ lapply(
           by = "name"
         ),
       fantasy_teams_season_8[[fantasy_team_name]]$roster$goalies |>
-        select(
+        dplyr::select(
           name,
           team_code,
           rookie,

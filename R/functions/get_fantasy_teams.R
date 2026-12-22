@@ -76,14 +76,17 @@ get_fantasy_teams <- function(
       "info"
     ]] <- df[
       i,
-      c(
-        "participant_name",
-        "team_colour",
-        "team_image",
-        "trade_date",
-        "old_player",
-        "new_player",
-        "last_game_row_name_of_trade_date"
+      intersect(
+        names(df),
+        c(
+          "participant_name",
+          "team_colour",
+          "team_image",
+          "trade_date",
+          "old_player",
+          "new_player",
+          "last_game_row_name_of_trade_date"
+        )
       )
     ]
 
