@@ -21,9 +21,11 @@ get_player_boxes_per_game <- function(
   current_schedule <- current_schedule |>
     filter(game_status %in% c("Final", "Final SO", "Final OT"))
 
-  for (game_id_iterator in current_schedule$game_id) {
+  for (i in 1:length(current_schedule$game_id)) {
+    game_id_iterator <- current_schedule$game_id[[i]]
+
     cli_alert_info(
-      "Getting PWHL player box info for game {game_id_iterator} ({first(current_schedule$game_id)} to {last(current_schedule$game_id)})..."
+      "Getting PWHL player box info for game ID {game_id_iterator} ({i} of {length(current_schedule$game_id)})..."
     )
 
     player_boxes_per_game[[game_id_iterator]] <- pwhl_player_box(

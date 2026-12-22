@@ -29,7 +29,7 @@ current_date <- today(
   tzone = "America/Toronto"
 )
 
-current_date <- as.Date("2026-04-25")
+# current_date <- as.Date("2026-04-25")
 # current_date <- as.Date("2026-01-25")
 # current_date <- as.Date("2026-05-20")
 
