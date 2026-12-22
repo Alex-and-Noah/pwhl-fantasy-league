@@ -122,6 +122,12 @@ saveRDS(
   file = glue("data/team_stats_season_{season_id}.RDS")
 )
 
+if (current_date < as.Date("2026-11-22")) {
+  sheet_id <- 0
+} else {
+  sheet_id <- 1240024666
+}
+
 fantasy_teams <- get_fantasy_teams(
   season_id,
   current_season_info,
