@@ -55,6 +55,10 @@ saveRDS(
   file = glue("data/current_date_season_{season_id}.RDS")
 )
 
+current_season_info <- season_schedules_by_id[[
+  season_id
+]]$info
+
 current_schedule <- season_schedules_by_id[[
   season_id
 ]]$schedule
@@ -119,8 +123,8 @@ saveRDS(
 )
 
 fantasy_teams <- get_fantasy_teams(
-  1240024666,
   season_id,
+  current_season_info,
   current_schedule,
   current_date,
   team_stats,
