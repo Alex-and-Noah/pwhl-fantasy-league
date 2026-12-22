@@ -3,13 +3,14 @@ library(stringr)
 library(data.table)
 library(lubridate)
 library(dplyr)
+library(googlesheets4)
 
 #' @title  **Import a Google Sheet**
 #' @description Import a Google Sheet
 #'
 #' @param url Google Sheet URL
-#' @param format Google Sheet export format
-#' @sheet_id Index of the desired Sheet in the Google Sheet file
+#' @param sheet_name Sheet name in the Google Sheets file
+#' @param current_season_info Info for current season
 #' @return data.frame read from the Google Sheet
 #' @import readr
 #' @import stringr
@@ -18,54 +19,26 @@ library(dplyr)
 
 get_google_sheet <- function(
   url = "https://docs.google.com/spreadsheets/d/1sywjZ6quCmbLBq_wEEXZEDzcW0NeBpCtRaT3W1hDkhI",
-  format = "csv",
-  sheet_id = 0
+  sheet_name = NA,
+  current_season_info
 ) {
-  # Taken from Max Conway: https://github.com/maxconway/gsheet/tree/master
-  key <- stringr::str_extract(
-    url,
-    "[[:alnum:]_-]{30,}"
-  )
-
-  if (
-    is.null(sheet_id) &&
-      stringr::str_detect(
-        url,
-        "gid=[[:digit:]]+"
-      )
-  ) {
-    sheet_id <- as.numeric(
-      str_extract(
-        stringr::str_extract(
-          url,
-          "gid=[[:digit:]]+"
-        ),
-        "[[:digit:]]+"
-      )
+  if (is.na(sheet_name)) {
+    sheet_name <- paste0(
+      "Fantasy Teams ",
+      as.numeric(current_season_info$season_year) - 1,
+      "-",
+      current_season_info$season_year
     )
   }
 
-  address <- paste0(
-    "https://docs.google.com/spreadsheets/export?id=",
-    key,
-    "&format=",
-    format
-  )
+  gs4_deauth()
 
-  if (!is.null(sheet_id)) {
-    address <- paste0(
-      address,
-      "&gid=",
-      sheet_id
-    )
-  }
-
-  df <- read_csv(
-    address,
-    col_names = c("col_name"),
-    col_types = cols(
-      .default = "c"
-    )
+  df <- read_sheet(
+    ss = url,
+    sheet = sheet_name,
+    col_names = FALSE,
+    col_types = "c",
+    trim_ws = TRUE
   ) |>
     transpose(
       make.names = 1
