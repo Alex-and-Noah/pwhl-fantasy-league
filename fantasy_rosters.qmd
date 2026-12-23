@@ -24,9 +24,6 @@ invisible(
   )
 )
 
-environment(custom_gt_split) <- asNamespace("gt")
-assignInNamespace("gt_split", custom_gt_split, ns = "gt")
-
 season_id <- readRDS(
   "data/season_id.RDS"
 )

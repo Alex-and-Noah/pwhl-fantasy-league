@@ -100,6 +100,61 @@ compute_standings <- function(
       fantasy_points_earned_yesterday
     )
 
+  standings_two_days_ago <- fantasy_teams %>%
+    map(`[[`, 1) %>%
+    bind_rows() |>
+    mutate(
+      fantasy_team_name = names(fantasy_teams),
+      fantasy_points_two_days_ago = !!sym(
+        paste0(
+          "fantasy_points_",
+          max(
+            current_date - days(2),
+            current_schedule$game_date |> min()
+          )
+        )
+      ),
+      fantasy_points_two_days_ago = case_when(
+        current_date - days(1) < (current_schedule$game_date |> min()) &
+          fantasy_points_two_days_ago ~ 0,
+        .default = fantasy_points_two_days_ago
+      ),
+      fantasy_points_earned_two_days_ago = !!sym(
+        paste0(
+          "fantasy_points_",
+          max(
+            current_date - days(2),
+            current_schedule$game_date |> min()
+          )
+        )
+      ) -
+        !!sym(
+          paste0(
+            "fantasy_points_",
+            max(
+              current_date - days(3),
+              current_schedule$game_date |> min()
+            )
+          )
+        )
+    ) |>
+    replace_na(
+      list(
+        fantasy_points_two_days_ago = 0
+      )
+    ) |>
+    arrange(
+      -fantasy_points_two_days_ago,
+      fantasy_team_name
+    ) |>
+    select(
+      team_colour,
+      team_image,
+      fantasy_team_name,
+      fantasy_points_two_days_ago,
+      fantasy_points_earned_two_days_ago
+    )
+
   standings_one_week_ago <- fantasy_teams %>%
     map(`[[`, 1) %>%
     bind_rows() |>
@@ -152,9 +207,9 @@ compute_standings <- function(
 
   standings <- standings |>
     mutate(
-      position_change_since_yesterday = (match(
-        standings$fantasy_team_name,
-        standings_yesterday$fantasy_team_name
+      position_change_yesterday = (match(
+        standings_yesterday$fantasy_team_name,
+        standings_two_days_ago$fantasy_team_name
       ) -
         seq_len(
           nrow(
@@ -178,12 +233,16 @@ compute_standings <- function(
       sort = FALSE
     ) |>
     merge(
+      standings_two_days_ago,
+      sort = FALSE
+    ) |>
+    merge(
       standings_one_week_ago,
       sort = FALSE
     ) |>
     mutate(
-      fantasy_points_change_since_yesterday = fantasy_points -
-        fantasy_points_yesterday,
+      fantasy_points_change_yesterday = fantasy_points_yesterday -
+        fantasy_points_two_days_ago,
       fantasy_points_change_since_last_week = fantasy_points -
         fantasy_points_one_week_ago
     ) |>
