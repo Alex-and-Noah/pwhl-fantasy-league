@@ -25,9 +25,9 @@ get_google_sheet <- function(
   if (is.na(sheet_name)) {
     sheet_name <- paste0(
       "Fantasy Teams ",
-      as.numeric(current_season_info$season_year) - 1,
+      as.numeric(current_season_info$season_yr) - 1,
       "-",
-      current_season_info$season_year
+      current_season_info$season_yr
     )
   }
 

@@ -19,7 +19,7 @@ library(cli)
 #' @export
 
 get_season_schedules_by_id <- function() {
-  season_dates_and_types <- pwhl_season_id()
+  season_dates_and_types <- fastRhockey::pwhl_season_id()
 
   season_schedules_by_id <- list()
 
@@ -53,7 +53,7 @@ get_season_schedules_by_id <- function() {
               season_id_var
             )
           ]][["info"]] |>
-            pull(season_year),
+            pull(season_yr),
           game_type = season_schedules_by_id[[
             as.character(
               season_id_var
@@ -134,75 +134,9 @@ get_season_schedules_by_id <- function() {
           season_id_var
         )
       ]][["info"]] |>
-        mutate(
-          start_date_temp = season_schedules_by_id[[
-            as.character(
-              season_id_var
-            )
-          ]][["schedule"]] |>
-            select(
-              game_date
-            ) |>
-            first() |>
-            pull(),
-          end_date_temp = season_schedules_by_id[[
-            as.character(
-              season_id_var
-            )
-          ]][["schedule"]] |>
-            select(
-              game_date
-            ) |>
-            last() |>
-            pull()
-        ) %>%
-        mutate(
-          start_date = str_split(
-            .$start_date_temp,
-            pattern = ", "
-          ) |>
-            map(
-              last
-            ),
-          start_date = ifelse(
-            .$game_type_label == "playoffs",
-            paste0(
-              .$season_year,
-              " ",
-              .$start_date
-            ),
-            paste0(
-              .$season_year - 1,
-              " ",
-              .$start_date
-            )
-          ) |>
-            ymd(),
-          end_date = str_split(
-            .$end_date_temp,
-            pattern = ", "
-          ) |>
-            map(
-              last
-            ),
-          end_date = ifelse(
-            .$game_type_label == "preseason",
-            paste0(
-              .$season_year - 1,
-              " ",
-              .$end_date
-            ),
-            paste0(
-              .$season_year,
-              " ",
-              .$end_date
-            )
-          ) |>
-            ymd()
-        ) |>
         select(
           season_id,
-          season_year,
+          season_yr,
           game_type_label,
           start_date,
           end_date
@@ -231,7 +165,7 @@ get_season_schedules_by_id <- function() {
               as.character(
                 season_id_var
               )
-            ]][["info"]]$season_year,
+            ]][["info"]]$season_yr,
             " ",
             game_date
           ) |>
@@ -293,7 +227,7 @@ pwhl_schedule <- function(
     )
   ) {
     seasons <- pwhl_season_id() %>%
-      dplyr::filter(season_year == season, game_type_label == game_type)
+      dplyr::filter(season_yr == season, game_type_label == game_type)
 
     season_id <- seasons$season_id
   }
@@ -429,7 +363,7 @@ pwhl_season_id <- function(
   game_type = "regular"
 ) {
   season_id <- data.frame(
-    "season_year" = c(
+    "season_yr" = c(
       2024,
       2024,
       2024,
