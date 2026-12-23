@@ -47,15 +47,33 @@ get_season_schedules_by_id <- function() {
           as.character(
             season_id_var
           )
-        ]][["schedule"]] <- pwhl_schedule(
-          season_id = season_id_var,
+        ]][["schedule"]] <- fastRhockey::pwhl_schedule(
           season = season_schedules_by_id[[
             as.character(
               season_id_var
             )
           ]][["info"]] |>
-            pull(season_year)
+            pull(season_year),
+          game_type = season_schedules_by_id[[
+            as.character(
+              season_id_var
+            )
+          ]][["info"]] |>
+            pull(game_type_label)
         )
+        # season_schedules_by_id[[
+        #   as.character(
+        #     season_id_var
+        #   )
+        # ]][["schedule"]] <- pwhl_schedule(
+        #   season_id = season_id_var,
+        #   season = season_schedules_by_id[[
+        #     as.character(
+        #       season_id_var
+        #     )
+        #   ]][["info"]] |>
+        #     pull(season_year)
+        # )
       },
       error = function(e) {
         season_schedules_by_id[[
@@ -395,8 +413,8 @@ pwhl_season_id <- function(
       2026,
       2026,
       2027,
-      2027,
       2027
+      # 2027
     ),
     "game_type_label" = c(
       "preseason",
@@ -409,8 +427,8 @@ pwhl_season_id <- function(
       "regular",
       "playoffs",
       "preseason",
-      "regular",
-      "playoffs"
+      "regular"
+      # "playoffs"
     ),
     "season_id" = c(
       2,
@@ -423,8 +441,8 @@ pwhl_season_id <- function(
       8,
       9,
       10,
-      11,
-      12
+      11
+      # 12
     )
   )
 

@@ -7,6 +7,7 @@ library(here)
 library(htmltools)
 library(glue)
 library(cli)
+library(fastRhockey)
 
 invisible(
   lapply(
