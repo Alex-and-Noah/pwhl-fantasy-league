@@ -28,7 +28,7 @@ get_player_boxes_per_game <- function(
       "Getting PWHL player box info for game ID {game_id_iterator} ({i} of {length(current_schedule$game_id)})..."
     )
 
-    player_boxes_per_game[[game_id_iterator]] <- pwhl_player_box(
+    player_boxes_per_game[[game_id_iterator]] <- fastRhockey::pwhl_player_box(
       game_id = game_id_iterator
     )
 
