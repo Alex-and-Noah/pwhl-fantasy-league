@@ -60,20 +60,47 @@ get_season_schedules_by_id <- function() {
             )
           ]][["info"]] |>
             pull(game_type_label)
-        )
-        # season_schedules_by_id[[
-        #   as.character(
-        #     season_id_var
-        #   )
-        # ]][["schedule"]] <- pwhl_schedule(
-        #   season_id = season_id_var,
-        #   season = season_schedules_by_id[[
-        #     as.character(
-        #       season_id_var
-        #     )
-        #   ]][["info"]] |>
-        #     pull(season_year)
-        # )
+        ) |>
+          dplyr::mutate(
+            num_home_score = suppressWarnings(as.numeric(home_score)),
+            num_away_score = suppressWarnings(as.numeric(away_score)),
+            winner = dplyr::case_when(
+              home_score == '' | away_score == "-" ~ '-',
+              is.na(num_home_score) ~ "-",
+              num_home_score > num_away_score ~ home_team,
+              num_away_score > num_home_score ~ away_team,
+              home_score == away_score & home_score != "-" ~
+                "Tie",
+              TRUE ~ NA_character_
+            ),
+            winner_id = dplyr::case_when(
+              home_score == '' | away_score == "-" ~ '-',
+              is.na(num_home_score) ~ "-",
+              num_home_score > num_away_score ~ home_team_id,
+              num_away_score > num_home_score ~ away_team_id,
+              home_score == away_score & home_score != "-" ~
+                "Tie",
+              TRUE ~ NA_character_
+            ),
+            season = season
+          ) %>%
+          dplyr::select(
+            c(
+              "game_id",
+              "game_date",
+              "game_status",
+              "home_team",
+              "home_team_id",
+              "away_team",
+              "away_team_id",
+              "home_score",
+              "away_score",
+              "winner",
+              "winner_id",
+              "venue",
+              "venue_url"
+            )
+          )
       },
       error = function(e) {
         season_schedules_by_id[[
