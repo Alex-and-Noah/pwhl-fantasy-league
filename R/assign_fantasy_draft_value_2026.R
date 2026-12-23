@@ -18,9 +18,6 @@ invisible(
   )
 )
 
-environment(custom_gt_split) <- asNamespace('gt')
-assignInNamespace("gt_split", custom_gt_split, ns = "gt")
-
 current_date <- as.Date("2026-04-25")
 
 draft_order <- list(

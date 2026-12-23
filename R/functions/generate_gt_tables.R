@@ -1835,7 +1835,6 @@ custom_gt_split <- function(
 
   gt_group
 }
-
 generate_fantasy_participation_for_game_gt_table <- function(
   game,
   fantasy_team

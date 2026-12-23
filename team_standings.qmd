@@ -66,13 +66,15 @@ if (
     select(
       -c(
         fantasy_points,
-        position_change_since_yesterday,
+        position_change_yesterday,
         position_change_since_last_week,
         fantasy_points_yesterday,
         fantasy_points_earned_yesterday,
+        fantasy_points_two_days_ago,
+        fantasy_points_earned_two_days_ago,
         fantasy_points_one_week_ago,
         fantasy_points_earned_last_week,
-        fantasy_points_change_since_yesterday,
+        fantasy_points_change_yesterday,
         fantasy_points_change_since_last_week
       )
     ) |>
@@ -176,10 +178,10 @@ data <- standings |>
         ),
       ")"
     ),
-    position_change_since_yesterday = case_when(
-      position_change_since_yesterday == "-1" ~ "arrow-down",
-      position_change_since_yesterday == "0" ~ NA,
-      position_change_since_yesterday == "1" ~ "arrow-up"
+    position_change_yesterday = case_when(
+      position_change_yesterday == "-1" ~ "arrow-down",
+      position_change_yesterday == "0" ~ NA,
+      position_change_yesterday == "1" ~ "arrow-up"
     )
   ) |>
   select(
@@ -187,8 +189,7 @@ data <- standings |>
     team_image,
     fantasy_team_name,
     fantasy_points,
-    position_change_since_yesterday,
-    fantasy_points_change_since_yesterday,
+    position_change_yesterday,
     fantasy_points_earned_yesterday
   ) |>
   mutate(
@@ -202,7 +203,7 @@ data <- standings |>
 data |>
   gt() |>
   fmt_icon(
-    columns = position_change_since_yesterday,
+    columns = position_change_yesterday,
     fill_color = c(
       "arrow-up" = "#128800ff",
       "arrow-down" = "#c50101ff",
@@ -229,14 +230,13 @@ data |>
   ) |>
   cols_hide(
     c(
-      team_colour,
-      fantasy_points_change_since_yesterday
+      team_colour
     )
   ) |>
   cols_move(
     columns = c(
       fantasy_team_name,
-      position_change_since_yesterday,
+      position_change_yesterday,
       fantasy_points,
       fantasy_points_earned_yesterday
     ),
@@ -248,7 +248,7 @@ data |>
   cols_label(
     team_image = "",
     fantasy_team_name = "Team Name",
-    position_change_since_yesterday = "",
+    position_change_yesterday = "",
     fantasy_points = "Total",
     fantasy_points_earned_yesterday = "Yest."
   ) |>

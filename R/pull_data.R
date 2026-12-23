@@ -22,20 +22,9 @@ if (!dir.exists("data")) {
   dir.create("data")
 }
 
-environment(custom_gt_split) <- asNamespace('gt')
-assignInNamespace("gt_split", custom_gt_split, ns = "gt")
-
 current_date <- today(
   tzone = "America/Toronto"
 )
-
-# current_date <- as.Date("2026-04-25")
-# current_date <- as.Date("2026-01-25")
-# current_date <- as.Date("2026-05-20")
-
-# if (current_date < "2026-12-06") {
-#   current_date <- as.Date("2026-11-30")
-# }
 
 season_schedules_by_id <- get_season_schedules_by_id()
 
