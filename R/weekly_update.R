@@ -778,10 +778,9 @@ WeeklyUpdate <- R6::R6Class(
 
 Here is your weekly PWHL Fantasy League Update! This week's email is sponsored by Meadow and Rambouillet. Thank you to our sponsors!
 
-## Some website changes
+## Reminder!
 
-- Since the website only updates once daily in the morning, we've updated the standings tables to show total FP as well as FP earned yesterday.
-- Check out the new **[Today's Games](https://alex-and-noah.github.io/pwhl-fantasy-league/todays_games.html)** page to get an overview of your Fantasy Roster's participation in today's games!
+The Fantasy League Suite is booked for February 24th at 7pm! See Alex's email from December 22nd for details.
 
 ## This Week's Spotlight: {self$spotlight$team}
 
