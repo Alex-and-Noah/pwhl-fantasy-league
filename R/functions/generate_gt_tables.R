@@ -1835,7 +1835,7 @@ custom_gt_split <- function(
 
   gt_group
 }
-generate_fantasy_participation_for_game_gt_table <- function(
+generate_fantasy_participation_for_todays_game_gt_table <- function(
   game,
   fantasy_team
 ) {
@@ -2019,6 +2019,452 @@ generate_fantasy_participation_for_game_gt_table <- function(
       away_team_logo,
       away_matchup_history,
       game_status,
+      home_matchup_history,
+      home_team_logo,
+      home_team_code
+    )
+
+  if (nrow(fantasy_roster_with_visiting_status) == 0) {
+    fantasy_roster_with_visiting_status_gt <- tibble(
+      team_logo = "",
+      tp_jersey_number = "",
+      player_headshot = "https://raw.githubusercontent.com/Alex-and-Noah/pwhl-fantasy-league/refs/heads/main/static/team_images/2025_2026/crybabie.png",
+      name = "No players this game",
+      position = "",
+      fantasy_points = ""
+    ) |>
+      gt() |>
+      fmt_image(
+        columns = player_headshot
+      ) |>
+      cols_align(
+        align = "center",
+        columns = -name
+      ) |>
+      cols_align(
+        align = "left",
+        columns = name
+      ) |>
+      tab_options(
+        table.background.color = '#F5F5F5',
+        column_labels.background.color = '#2B2D42',
+        table.font.size = px(16),
+        table.border.top.color = 'transparent',
+        table.border.bottom.color = 'transparent',
+        table_body.hlines.color = 'transparent',
+        table_body.border.bottom.color = 'transparent',
+        column_labels.border.bottom.color = 'transparent',
+        column_labels.border.top.color = 'transparent'
+      ) |>
+      cols_width(
+        c(
+          team_logo,
+          player_headshot,
+        ) ~ pct(15),
+        fantasy_points ~ pct(15),
+        name ~ pct(35),
+        everything() ~ pct(10)
+      ) |>
+      cols_label(
+        team_logo = "",
+        tp_jersey_number = "#",
+        player_headshot = "",
+        name = "Name",
+        position = "Pos.",
+        fantasy_points = "FP"
+      ) |>
+      (\(x) {
+        if (
+          (nrow(fantasy_roster_away) == 0) | (nrow(fantasy_roster_home) == 0)
+        ) {
+          x
+        } else {
+          tab_style(
+            x,
+            style = cell_borders(
+              sides = c("bottom"),
+              color = "#2B2D42",
+              weight = px(1.5),
+              style = "solid"
+            ),
+            locations = cells_body(rows = nrow(fantasy_roster_away))
+          )
+        }
+      })() |>
+      tab_style(
+        style = cell_borders(
+          sides = c("right"),
+          color = "#2B2D42",
+          weight = px(1.5),
+          style = "solid"
+        ),
+        locations = cells_body(columns = 1)
+      ) |>
+      tab_header(
+        title = html(
+          paste0(
+            matchup_summary$away_team_logo,
+            "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.7rem;'>",
+            matchup_summary$away_matchup_history,
+            "</span>",
+            "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
+            "-",
+            "</span>",
+            "<span style='display: inline-flex;align-items: center;text-align: center;font-size:0.8rem;font-weight:bold;'>",
+            matchup_summary$game_status,
+            "</span>",
+            "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
+            "-",
+            "</span>",
+            "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.7rem;'>",
+            matchup_summary$home_matchup_history,
+            "</span>",
+            matchup_summary$home_team_logo
+          )
+        )
+      ) |>
+      opt_css(
+        css = '
+        table tr:nth-child(odd) {
+        background-color: #e0dedeff;
+        }
+        .gt_col_heading {
+        position: sticky !important;
+        top: 0px !important;
+        z-index: 10 !important;
+        }
+        #custom_table .gt_heading {
+          vertical-align: middle;
+          text-align: center;
+        }
+        '
+      )
+  } else {
+    fantasy_roster_with_visiting_status_gt <- fantasy_roster_with_visiting_status |>
+      gt() |>
+      fmt_markdown(
+        columns = player_headshot
+      ) |>
+      fmt_image(
+        columns = team_logo,
+        rows = (team_logo != "")
+      ) |>
+      sub_missing(
+        columns = team_logo,
+        missing_text = ""
+      ) |>
+      cols_align(
+        align = "center",
+        columns = -name
+      ) |>
+      cols_align(
+        align = "left",
+        columns = name
+      ) |>
+      tab_options(
+        table.background.color = '#F5F5F5',
+        column_labels.background.color = '#2B2D42',
+        table.font.size = px(16),
+        table.border.top.color = 'transparent',
+        table.border.bottom.color = 'transparent',
+        table_body.hlines.color = 'transparent',
+        table_body.border.bottom.color = 'transparent',
+        column_labels.border.bottom.color = 'transparent',
+        column_labels.border.top.color = 'transparent'
+      ) |>
+      cols_width(
+        c(
+          team_logo,
+          player_headshot,
+        ) ~ pct(15),
+        fantasy_points ~ pct(15),
+        name ~ pct(35),
+        everything() ~ pct(10)
+      ) |>
+      cols_label(
+        team_logo = "",
+        tp_jersey_number = "#",
+        player_headshot = "",
+        name = "Name",
+        position = "Pos.",
+        fantasy_points = "FP"
+      ) |>
+      (\(x) {
+        if (
+          (nrow(fantasy_roster_away) == 0) | (nrow(fantasy_roster_home) == 0)
+        ) {
+          x
+        } else {
+          tab_style(
+            x,
+            style = cell_borders(
+              sides = c("bottom"),
+              color = "#2B2D42",
+              weight = px(1.5),
+              style = "solid"
+            ),
+            locations = cells_body(rows = nrow(fantasy_roster_away))
+          )
+        }
+      })() |>
+      tab_style(
+        style = cell_borders(
+          sides = c("right"),
+          color = "#2B2D42",
+          weight = px(1.5),
+          style = "solid"
+        ),
+        locations = cells_body(columns = 1)
+      ) |>
+      tab_header(
+        title = html(
+          paste0(
+            matchup_summary$away_team_logo,
+            "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.7rem;'>",
+            matchup_summary$away_matchup_history,
+            "</span>",
+            "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
+            "-",
+            "</span>",
+            "<span style='display: inline-flex;align-items: center;text-align: center;font-size:0.8rem;font-weight:bold;'>",
+            matchup_summary$game_status,
+            "</span>",
+            "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
+            "-",
+            "</span>",
+            "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.7rem;'>",
+            matchup_summary$home_matchup_history,
+            "</span>",
+            matchup_summary$home_team_logo
+          )
+        )
+      ) |>
+      opt_css(
+        css = '
+        table tr:nth-child(odd) {
+        background-color: #e0dedeff;
+        }
+        .gt_col_heading {
+        position: sticky !important;
+        top: 0px !important;
+        z-index: 10 !important;
+        }
+        #custom_table .gt_heading {
+          vertical-align: middle;
+          text-align: center;
+        }
+        '
+      )
+  }
+
+  return(
+    list(
+      # matchup_summary,
+      fantasy_roster_with_visiting_status_gt
+    )
+  )
+}
+
+generate_fantasy_participation_for_yesterdays_game_gt_table <- function(
+  game,
+  player_box,
+  fantasy_team
+) {
+  fantasy_roster <- bind_rows(
+    fantasy_team$roster$skaters |>
+      select(
+        position,
+        name,
+        tp_jersey_number,
+        player_headshot,
+        team_id,
+        team_code
+      ),
+    fantasy_team$roster$goalies |>
+      select(
+        position,
+        name,
+        tp_jersey_number,
+        player_headshot,
+        team_id,
+        team_code
+      )
+  ) |>
+    filter(
+      name != fantasy_team$info$old_player
+    ) |>
+    merge(
+      team_info
+    ) |>
+    mutate(
+      player_headshot = paste0(
+        "<img src='",
+        player_headshot,
+        "' style='width:40px;height:40px;border:1px solid",
+        colours_1,
+        ";border-radius:50%;'/>"
+      ),
+      team_code = as.character(team_code),
+      team_logo = as.character(team_logo),
+      tp_jersey_number = as.character(tp_jersey_number),
+      player_headshot = as.character(player_headshot),
+      name = as.character(name),
+      position = as.character(position)
+    ) |>
+    select(
+      team_code,
+      team_logo,
+      tp_jersey_number,
+      player_headshot,
+      name,
+      position
+    )
+
+  fantasy_roster_skaters_away <- fantasy_team$roster$skaters |>
+    select(
+      position,
+      name,
+      tp_jersey_number,
+      player_headshot,
+      team_id,
+      team_code
+    ) |>
+    filter(
+      name != fantasy_team$info$old_player
+    ) |>
+    merge(
+      team_info
+    ) |>
+    mutate(
+      player_headshot = paste0(
+        "<img src='",
+        player_headshot,
+        "' style='width:40px;height:40px;border:1px solid",
+        colours_1,
+        ";border-radius:50%;'/>"
+      ),
+      team_code = as.character(team_code),
+      team_logo = as.character(team_logo),
+      tp_jersey_number = as.character(tp_jersey_number),
+      player_headshot = as.character(player_headshot),
+      name = as.character(name),
+      position = as.character(position)
+    )
+
+  fantasy_roster_away <- fantasy_roster |>
+    filter(
+      team_code == game$away_team_code
+    ) |>
+    mutate(
+      team_logo = ifelse(
+        row_number() == 1,
+        team_logo,
+        ""
+      )
+    )
+
+  fantasy_roster_home <- fantasy_roster |>
+    filter(
+      team_code == game$home_team_code
+    ) |>
+    mutate(
+      team_logo = ifelse(
+        row_number() == 1,
+        team_logo,
+        ""
+      )
+    )
+
+  fantasy_roster_with_visiting_status <- bind_rows(
+    fantasy_roster_away,
+    fantasy_roster_home
+  ) |>
+    select(
+      -team_code
+    )
+
+  matchup_summary <- game |>
+    mutate(
+      away_matchup_history = current_schedule |>
+        filter(
+          (away_team_id == game$away_team_id) |
+            (home_team_id == game$away_team_id)
+        ) |>
+        summarise(
+          W = sum(
+            (winner_id == game$away_team_id) & (game_status == "Final"),
+            na.rm = TRUE
+          ),
+          OTW = sum(
+            (winner_id == game$away_team_id) &
+              (game_status %in% c("Final OT", "Final SO")),
+            na.rm = TRUE
+          ),
+          OTL = sum(
+            (winner_id != game$away_team_id) &
+              (game_status %in% c("Final OT", "Final SO")),
+            na.rm = TRUE
+          ),
+          L = sum(
+            (winner_id != game$away_team_id) & (game_status == "Final"),
+            na.rm = TRUE
+          )
+        ) |>
+        unite(
+          away_matchup_history,
+          W:L,
+          sep = "-",
+          remove = TRUE
+        ),
+      away_matchup_history = paste0(
+        "(",
+        away_matchup_history,
+        ")"
+      ),
+      home_matchup_history = current_schedule |>
+        filter(
+          (away_team_id == game$home_team_id) |
+            (home_team_id == game$home_team_id)
+        ) |>
+        summarise(
+          W = sum(
+            (winner_id == game$home_team_id) & (game_status == "Final"),
+            na.rm = TRUE
+          ),
+          OTW = sum(
+            (winner_id == game$home_team_id) &
+              (game_status %in% c("Final OT", "Final SO")),
+            na.rm = TRUE
+          ),
+          OTL = sum(
+            (winner_id != game$home_team_id) &
+              (game_status %in% c("Final OT", "Final SO")),
+            na.rm = TRUE
+          ),
+          L = sum(
+            (winner_id != game$home_team_id) & (game_status == "Final"),
+            na.rm = TRUE
+          )
+        ) |>
+        unite(
+          home_matchup_history,
+          W:L,
+          sep = "-",
+          remove = TRUE
+        ),
+      home_matchup_history = paste0(
+        "(",
+        home_matchup_history,
+        ")"
+      )
+    ) |>
+    select(
+      away_team_code,
+      away_team_logo,
+      away_matchup_history,
+      away_score,
+      game_status,
+      home_score,
       home_matchup_history,
       home_team_logo,
       home_team_code
