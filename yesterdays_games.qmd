@@ -53,7 +53,10 @@ current_schedule <- readRDS(
 
 team_info <- readRDS(
   glue("data/team_info_season_{season_id}.RDS")
-)
+) |>
+  mutate(
+    team_id = as.numeric(team_id)
+  )
 
 player_boxes_per_game <- readRDS(
     glue("data/player_boxes_per_game_season_{season_id}.RDS")
@@ -155,7 +158,8 @@ res <- purrr::map_chr(
         "      \\(i) generate_fantasy_participation_for_yesterdays_game_gt_table(",
         "        yesterdays_games[i,],",
         "        player_boxes_per_game[[i]],",
-        "        fantasy_teams[[fantasy_team_name]]",
+        "        fantasy_teams[[fantasy_team_name]],",
+        "        team_info",
         "      )",
         "    ) |> list_flatten()",
         "  )",
