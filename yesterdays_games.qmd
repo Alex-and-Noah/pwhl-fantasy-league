@@ -53,10 +53,7 @@ current_schedule <- readRDS(
 
 team_info <- readRDS(
   glue("data/team_info_season_{season_id}.RDS")
-) |>
-  mutate(
-    team_id = as.numeric(team_id)
-  )
+)
 
 player_boxes_per_game <- readRDS(
     glue("data/player_boxes_per_game_season_{season_id}.RDS")
@@ -117,6 +114,11 @@ yesterdays_games <- current_schedule |>
       home_team_logo,
       "' style='width:40px;height:40px;'/>"
     )
+  )
+
+team_info <- team_info |>
+  mutate(
+    team_id = as.numeric(team_id)
   )
 
 player_boxes_per_game <- player_boxes_per_game[names(player_boxes_per_game) %in% yesterdays_games$game_id]

@@ -2711,7 +2711,7 @@ generate_fantasy_participation_for_yesterdays_game_gt_table <- function(
       fantasy_roster_skaters_with_visiting_status_gt
     )
   } else {
-    if (nrow(fantasy_roster_goalies_with_visiting_status) == 0) {
+    if (nrow(fantasy_roster_skaters_with_visiting_status) > 0) {
       fantasy_roster_skaters_with_visiting_status_gt <- fantasy_roster_skaters_with_visiting_status |>
         gt() |>
         fmt_markdown(
@@ -2794,50 +2794,10 @@ generate_fantasy_participation_for_yesterdays_game_gt_table <- function(
             style = "solid"
           ),
           locations = cells_body(columns = 1)
-        ) |>
-        tab_header(
-          title = html(
-            paste0(
-              matchup_summary$away_team_logo,
-              "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.7rem;'>",
-              matchup_summary$away_matchup_history,
-              "</span>",
-              "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
-              "-",
-              "</span>",
-              "<span style='display: inline-flex;align-items: center;text-align: center;font-size:0.8rem;font-weight:bold;'>",
-              matchup_summary$game_status,
-              "</span>",
-              "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
-              "-",
-              "</span>",
-              "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.7rem;'>",
-              matchup_summary$home_matchup_history,
-              "</span>",
-              matchup_summary$home_team_logo
-            )
-          ),
-          subtitle = "Skaters"
-        ) |>
-        opt_css(
-          css = '
-        table tr:nth-child(odd) {
-        background-color: #e0dedeff;
-        }
-        .gt_col_heading {
-        position: sticky !important;
-        top: 0px !important;
-        z-index: 10 !important;
-        }
-        #custom_table .gt_heading {
-          vertical-align: middle;
-          text-align: center;
-        }
-        '
         )
     }
 
-    if (nrow(fantasy_roster_skaters_with_visiting_status) == 0) {
+    if (nrow(fantasy_roster_goalies_with_visiting_status) > 0) {
       fantasy_roster_goalies_with_visiting_status_gt <- fantasy_roster_goalies_with_visiting_status |>
         gt() |>
         fmt_markdown(
@@ -2918,48 +2878,50 @@ generate_fantasy_participation_for_yesterdays_game_gt_table <- function(
             style = "solid"
           ),
           locations = cells_body(columns = 1)
-        ) |>
-        tab_header(
-          title = html(
-            paste0(
-              matchup_summary$away_team_logo,
-              "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.7rem;'>",
-              matchup_summary$away_matchup_history,
-              "</span>",
-              "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
-              "-",
-              "</span>",
-              "<span style='display: inline-flex;align-items: center;text-align: center;font-size:0.8rem;font-weight:bold;'>",
-              matchup_summary$game_status,
-              "</span>",
-              "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
-              "-",
-              "</span>",
-              "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.7rem;'>",
-              matchup_summary$home_matchup_history,
-              "</span>",
-              matchup_summary$home_team_logo
-            )
-          ),
-          subtitle = "Goalies"
-        ) |>
-        opt_css(
-          css = '
-        table tr:nth-child(odd) {
-        background-color: #e0dedeff;
-        }
-        .gt_col_heading {
-        position: sticky !important;
-        top: 0px !important;
-        z-index: 10 !important;
-        }
-        #custom_table .gt_heading {
-          vertical-align: middle;
-          text-align: center;
-        }
-        '
         )
     }
+
+    # tab_header(
+    #   title = html(
+    #     paste0(
+    #       matchup_summary$away_team_logo,
+    #       "<span style='display: inline-flex;align-items: center;padding-left:8px;text-align: center;font-size:0.7rem;'>",
+    #       matchup_summary$away_matchup_history,
+    #       "</span>",
+    #       "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
+    #       "-",
+    #       "</span>",
+    #       "<span style='display: inline-flex;align-items: center;text-align: center;font-size:0.8rem;font-weight:bold;'>",
+    #       matchup_summary$game_status,
+    #       "</span>",
+    #       "<span style='display: inline-flex;align-items: center;padding-inline:8px;text-align: center;font-size:0.8rem;'>",
+    #       "-",
+    #       "</span>",
+    #       "<span style='display: inline-flex;align-items: center;padding-right:8px;text-align: center;font-size:0.7rem;'>",
+    #       matchup_summary$home_matchup_history,
+    #       "</span>",
+    #       matchup_summary$home_team_logo
+    #     )
+    #   ),
+    #   subtitle = "Goalies"
+    # ) |>
+    #   opt_css(
+    #     css = '
+    #     table tr:nth-child(odd) {
+    #     background-color: #e0dedeff;
+    #     }
+    #     .gt_col_heading {
+    #     position: sticky !important;
+    #     top: 0px !important;
+    #     z-index: 10 !important;
+    #     }
+    #     #custom_table .gt_heading {
+    #       vertical-align: middle;
+    #       text-align: center;
+    #     }
+    #     '
+    #   )
+
     fantasy_roster_gt_group <- gt_group(
       fantasy_roster_goalies_with_visiting_status_gt
     )
