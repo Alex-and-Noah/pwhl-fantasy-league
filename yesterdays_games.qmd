@@ -163,7 +163,7 @@ res <- purrr::map_chr(
         "        fantasy_teams[[fantasy_team_name]],",
         "        team_info",
         "      )",
-        "    ) |> list_flatten()",
+        "    )",
         "  )",
         "}",
         "",
@@ -176,6 +176,34 @@ res <- purrr::map_chr(
     )
   }
 )
+
+# i=2
+# game<-yesterdays_games[i,]
+# player_box<-player_boxes_per_game[[i]]
+# fantasy_team_name <- names(fantasy_teams)[[3]]
+
+# fantasy_team<-fantasy_teams[[fantasy_team_name]]
+
+# generate_fantasy_participation_for_yesterdays_game_gt_table(
+#   yesterdays_games[i,],
+#   player_boxes_per_game[[i]],
+#   fantasy_teams[[fantasy_team_name]],
+#   team_info
+# )
+
+# fantasy_team_name <- names(fantasy_teams)[[1]]
+
+# gt_group(
+#   .list = map(
+#     seq_len(nrow(yesterdays_games)),
+#     \(i) generate_fantasy_participation_for_yesterdays_game_gt_table(
+#       yesterdays_games[i,],
+#       player_boxes_per_game[[i]],
+#       fantasy_teams[[fantasy_team_name]],
+#       team_info
+#     )
+#   )
+# )
 
 cat(res, sep = "\n")
 ```
