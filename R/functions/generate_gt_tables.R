@@ -2719,7 +2719,7 @@ generate_fantasy_participation_for_yesterdays_game_gt_table <- function(
         table_body.hlines.color = 'transparent',
         table_body.border.bottom.color = 'transparent',
         column_labels.border.bottom.color = 'transparent',
-        column_labels.border.top.color = 'transparent'
+        column_labels.border.top.color = 'transparent',
       ) |>
       cols_width(
         c(
@@ -2835,16 +2835,17 @@ generate_fantasy_participation_for_yesterdays_game_gt_table <- function(
         table_body.hlines.color = 'transparent',
         table_body.border.bottom.color = 'transparent',
         column_labels.border.bottom.color = 'transparent',
-        column_labels.border.top.color = 'transparent'
+        column_labels.border.top.color = 'transparent',
+        container.overflow.x = TRUE
       ) |>
       cols_width(
         c(
           team_logo,
           player_headshot,
-        ) ~ pct(15),
-        fantasy_points ~ pct(15),
-        name ~ pct(35),
-        everything() ~ pct(10)
+        ) ~ px(62),
+        fantasy_points ~ px(62),
+        name ~ px(144),
+        everything() ~ px(41)
       ) |>
       cols_label(
         team_logo = "",
@@ -2951,6 +2952,7 @@ generate_fantasy_participation_for_yesterdays_game_gt_table <- function(
         #custom_table .gt_heading {
           vertical-align: middle;
           text-align: center;
+          position: sticky;
         }
         '
       )
