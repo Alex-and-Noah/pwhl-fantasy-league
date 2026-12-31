@@ -20,6 +20,8 @@ website:
         href: index.qmd
       - text: "Today's Games"
         href: todays_games.qmd
+      - text: "Yesterday's Games"
+        href: yesterdays_games.qmd
       - text: "Standings"
         href: team_standings.qmd
       - text: "Fantasy Rosters"
