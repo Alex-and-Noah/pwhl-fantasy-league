@@ -7,8 +7,8 @@ library(cli)
 #' @title  **Get PWHL Fantasy Teams and Points**
 #' @description Get PWHL Fantasy rosters, points to date and overall standings
 #'
-#' @param season_id Google Sheet ID for the current Fantasy roster
 #' @param season_id Current season ID
+#' @param current_season_info Info for current season
 #' @param current_schedule Entire schedule for current season
 #' @param current_date Current date
 #' @param team_stats All PWHL player info and stats
@@ -17,8 +17,8 @@ library(cli)
 #' @export
 
 get_fantasy_teams <- function(
-  sheet_id,
   season_id,
+  current_season_info,
   current_schedule,
   current_date,
   team_stats,
@@ -27,7 +27,7 @@ get_fantasy_teams <- function(
   cli_alert_info("Getting PWHL Fantasy League Google Sheet...")
 
   df <- get_google_sheet(
-    sheet_id = sheet_id
+    current_season_info = current_season_info
   )
 
   df <- left_join(

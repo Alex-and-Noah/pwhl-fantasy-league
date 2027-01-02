@@ -16,17 +16,17 @@ df <- read.csv("static/newsletter.csv")
 
 spotlight <- df |>
   mutate(date = as.Date(date) - Sys.Date()) |>
-  filter(!is.na(bio)) |>
+  filter(!is.na(bio), date >= 0) |>
   slice_min(date)
 
-df |>
-  mutate(
-    bio = case_when(
-      team == spotlight$team ~ NA,
-      .default = bio
-    )
-  ) |>
-  write.csv("static/newsletter.csv", row.names = FALSE)
+# df |>
+#   mutate(
+#     bio = case_when(
+#       team == spotlight$team ~ NA,
+#       .default = bio
+#     )
+#   ) |>
+#   write.csv("static/newsletter.csv", row.names = FALSE)
 
 WeeklyUpdate <- R6::R6Class(
   classname = "WeeklyUpdate",
@@ -137,7 +137,7 @@ WeeklyUpdate <- R6::R6Class(
       self$name <- self$fantasy_teams[[self$team]]$info$participant_name
       self$get_personalized_stats()
 
-      self$trade_alert <- trades_df <- self$fantasy_teams |>
+      self$trade_alert <- self$fantasy_teams |>
         map(
           `[[`,
           1
@@ -151,7 +151,7 @@ WeeklyUpdate <- R6::R6Class(
         filter(
           !is.na(trade_date),
           as.Date(self$current_date) > trade_date,
-          as.Date(self$current_date) > trade_date
+          as.Date(self$last_week - 2) < trade_date
         ) |>
         mutate(
           expression = glue::glue(
@@ -756,7 +756,7 @@ WeeklyUpdate <- R6::R6Class(
           expression = case_when(
             delta == 0 ~ "Over the past week your position did not change.",
             delta < 0 ~ glue::glue(
-              'Over the past week your position increased by {delta}.'
+              'Over the past week your position increased by {-delta}.'
             ),
             delta > 0 ~ glue::glue(
               'Over the past week your position decreased by {delta}.'
@@ -770,7 +770,6 @@ WeeklyUpdate <- R6::R6Class(
       three_stars_table <- self$make_three_stars_table()
 
       weekly_standings_table <- self$make_weekly_table()
-
       self$email_content <- compose_email(
         body = md(
           glue(
@@ -779,9 +778,9 @@ WeeklyUpdate <- R6::R6Class(
 
 Here is your weekly PWHL Fantasy League Update! This week's email is sponsored by Meadow and Rambouillet. Thank you to our sponsors!
 
-## Temporary hard coded announcement :-)
+## Reminder!
 
-Fun fact! Toronto's evil 10 goal game actually broke some of our code! We think we fixed it all but please let us know if you see anything odd.
+The Fantasy League Suite is booked for February 24th at 7pm! See Alex's email from December 22nd for details.
 
 ## This Week's Spotlight: {self$spotlight$team}
 
@@ -824,7 +823,6 @@ Your three stars of the week (3 top performing players) are
           "Something look off? Reply to this email, open an issue or a PR on [Github](https://github.com/Alex-and-Noah/pwhl-fantasy-league/issues)."
         )
       )
-
       self$email_content |>
         saveRDS(
           file = glue::glue(

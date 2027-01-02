@@ -719,7 +719,7 @@ data <- lapply(
 ) |>
   bind_rows() |>
   arrange(
-    desc(Pts)
+    desc(as.numeric(Pts))
   )
 
 data |>
